@@ -1,3 +1,4 @@
+import { StudentWorksPage } from "../cabinet/pages/tasks/works/StudentWorksPage";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearch } from "../app/router";
@@ -96,6 +97,7 @@ function CardDetail({ role, id }: { role: CabinetRole; id: string }) {
       <Panel>
         <Facts card={card} />
       </Panel>
+      {role === "student" && <StudentWorksPage cardId={id} />}
       {card.archived && <p className="text-sm text-muted-foreground">{text.archived}</p>}
     </>
   );

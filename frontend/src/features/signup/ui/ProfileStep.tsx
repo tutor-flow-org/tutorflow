@@ -42,6 +42,7 @@ export function ProfileStep({ wizard, state }: SignupWizardModel) {
         <div className={styles.field}>
           <label className={styles.label} htmlFor={ids.name}>
             {text.nameLabel}
+            {!wizard.invitation && " (необязательно)"}
           </label>
           <input
             ref={nameRef}

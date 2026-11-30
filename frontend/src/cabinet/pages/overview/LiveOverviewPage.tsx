@@ -198,6 +198,12 @@ export function LiveOverviewPage() {
     <>
       <div className={styles.page}>
         <MainHeading today={today} />
+        <CabinetLink
+          href={teacherRoutes.settings}
+          className="text-sm font-bold text-primary underline"
+        >
+          Настроить профиль
+        </CabinetLink>
         {content()}
       </div>
       <LiveLessonSheet

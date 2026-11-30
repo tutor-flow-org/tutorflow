@@ -22,7 +22,7 @@ function setup(
     })),
     enableTeacherCabinet: vi.fn(async () => undefined),
     profile: vi.fn(async () => ({ displayName: "Анна", timezone: "UTC", version: 1 })),
-    updateProfile: vi.fn(async (profile) => profile),
+    updateProfile: vi.fn(async (profile) => ({ displayName: "", timezone: "UTC", ...profile })),
     logout: vi.fn(async () => undefined),
     ...overrides,
   };
@@ -111,12 +111,12 @@ describe("регистрация", () => {
     expect(wizard.getState().code.join("")).toBe("");
   });
 
-  it("профиль требует имя и пароль от 15 символов", async () => {
+  it("регистрация требует пароль от 15 символов", async () => {
     const { wizard, api } = setup();
     await toProfile(wizard);
     wizard.setPassword("коротко");
     const errors = await wizard.submitProfile();
-    expect(errors).toEqual({ name: "nameRequired", password: "passwordLength" });
+    expect(errors).toEqual({ password: "passwordLength" });
     expect(api.completeRegistration).not.toHaveBeenCalled();
   });
 

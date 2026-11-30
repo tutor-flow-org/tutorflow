@@ -71,12 +71,12 @@ export function OperationsCard({ operations }: { operations: FinanceOperation[] 
         />
       ) : (
         <>
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Область прокрутки таблицы доступна с клавиатуры, в том числе на узком экране. */}
           <div
             className={styles.tableScroll}
             id={tableId}
             role="region"
             aria-label={text.listLabel}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Область прокрутки таблицы доступна с клавиатуры.
             tabIndex={0}
           >
             <Table aria-label={text.listLabel}>

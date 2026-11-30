@@ -267,6 +267,7 @@ export function createSignupWizard({
     /** Возвращает ошибки проверки, чтобы разметка перевела фокус на первое неверное поле. */
     async submitProfile(): Promise<ProfileErrors> {
       const profileErrors = validateProfile(state, state.accountCreated);
+      if (!invitation) delete profileErrors.name;
       update({ profileErrors });
       if (hasErrors(profileErrors) || (!state.accountCreated && !state.challengeId))
         return profileErrors;
@@ -291,9 +292,15 @@ export function createSignupWizard({
         }
         update({ accountCreated: true, password: "", code: emptyCode(), challengeId: null });
       }
-      const saved = await run(() =>
-        api.updateProfile({ displayName: state.name.trim(), timezone: timezone?.id || "UTC" }),
-      );
+      const saved =
+        !invitation && !state.name.trim()
+          ? { ok: true }
+          : await run(() =>
+              api.updateProfile({
+                displayName: state.name.trim(),
+                timezone: timezone?.id || "UTC",
+              }),
+            );
       if (saved.ok) {
         track("signup_complete");
         goTo("done");

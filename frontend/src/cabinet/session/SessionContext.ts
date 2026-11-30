@@ -6,6 +6,7 @@ export type CabinetSession = {
   displayName: string;
   timezone: string;
   logout: () => void;
+  updateProfile?: (profile: { displayName: string; timezone: string }) => void;
 };
 
 export const SessionContext = createContext<CabinetSession | null>(null);

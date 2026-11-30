@@ -12,6 +12,9 @@ export const routes = {
 
 export const teacherRoutes = {
   overview: "/teacher",
+  settings: "/teacher/settings",
+  tests: "/teacher/tasks/tests",
+  works: "/teacher/tasks/works",
   schedule: "/teacher/schedule",
   students: "/teacher/students",
   tasksCreate: "/teacher/tasks",

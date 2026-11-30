@@ -12,7 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { navigate } from "../../app/router";
 import { env } from "../../config/env";
-import { routes } from "../../config/routes";
+import { routes, teacherRoutes } from "../../config/routes";
 import { BrandMark } from "../../shared/ui/BrandMark";
 import { cabinet, type Role } from "../content/cabinet.ru";
 import { studentPerson, teacherPerson } from "../mocks/people";
@@ -142,6 +142,14 @@ export function Topbar({ role, menuOpen, onToggleMenu }: Props) {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {!env.demo && (
+              <DropdownMenuItem
+                className={itemClass}
+                onSelect={() => navigate(teacherRoutes.settings)}
+              >
+                Настройки профиля
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem className={itemClass} onSelect={session.logout}>
               <SignOut size={18} aria-hidden="true" />
               {text.logout}

@@ -58,6 +58,6 @@ export interface AuthApi {
   enableTeacherCabinet(): Promise<void>;
   /** Профиль вошедшего; без сессии — AuthError("unauthenticated"). */
   profile(): Promise<Profile>;
-  updateProfile(profile: Profile): Promise<Profile>;
+  updateProfile(profile: Partial<Profile>): Promise<Profile>;
   logout(): Promise<void>;
 }

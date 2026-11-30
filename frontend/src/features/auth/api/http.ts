@@ -103,7 +103,10 @@ export const httpAuthApi: AuthApi = {
   updateProfile: ({ displayName, timezone }) =>
     call(async () =>
       toProfile(
-        await request<ProfileView>("/me/profile", "PATCH", { display_name: displayName, timezone }),
+        await request<ProfileView>("/me/profile", "PATCH", {
+          display_name: displayName === "" ? null : displayName,
+          timezone: timezone === "" ? null : timezone,
+        }),
       ),
     ),
 

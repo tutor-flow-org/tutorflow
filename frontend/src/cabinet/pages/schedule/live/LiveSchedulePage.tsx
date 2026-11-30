@@ -26,6 +26,7 @@ import { WeekView } from "../WeekView";
 import { LiveLessonSheet } from "./LiveLessonSheet";
 import { LiveNewLessonSheet, type LiveLessonSeed } from "./LiveNewLessonSheet";
 import { livePeople } from "./livePeople";
+import { CalendarBlocks } from "./CalendarBlocks";
 import { useLiveSchedule } from "./useLiveSchedule";
 
 const text = cabinet.teacher.schedule;
@@ -171,6 +172,7 @@ export function LiveSchedulePage() {
         onFilters={setFilters}
       />
       {body()}
+      <CalendarBlocks timezone={timezone} />
       <Button
         variant="primary"
         icon={Plus}

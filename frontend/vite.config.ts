@@ -6,7 +6,11 @@ import { landing } from "./src/content/landing.ru.ts";
 import { htmlMeta } from "./vite/html-meta.ts";
 import { objects3d } from "./vite/objects3d.ts";
 
+const proxy = { "/api/v1": process.env.TUTORFLOW_API_ORIGIN ?? "http://127.0.0.1:8000" };
+
 export default defineConfig({
+  server: { proxy },
+  preview: { proxy },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

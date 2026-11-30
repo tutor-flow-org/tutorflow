@@ -145,6 +145,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     displayName: state.profile.displayName || "Репетитор",
     timezone: state.profile.timezone,
     logout: () => void logout(),
+    updateProfile: (profile) => setState({ kind: "ready", profile }),
   };
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }

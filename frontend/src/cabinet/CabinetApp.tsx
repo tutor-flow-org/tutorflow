@@ -16,8 +16,11 @@ import { StudentHomePage } from "./pages/StudentHomePage";
 import { LiveStudentsPage } from "./pages/students/live/LiveStudentsPage";
 import { StudentsPage } from "./pages/students/StudentsPage";
 import { TasksPage } from "./pages/TasksPage";
+import { LiveTestsPage } from "./pages/tasks/LiveTestsPage";
+import { LiveWorksPage } from "./pages/tasks/LiveWorksPage";
 import { LiveAssignmentsPage } from "./pages/tasks/LiveAssignmentsPage";
 import { TrainerPage } from "./pages/TrainerPage";
+import { LiveSettingsPage } from "./pages/settings/LiveSettingsPage";
 import { SessionGate } from "./session/SessionGate";
 import { SoonPage } from "./session/SoonPage";
 
@@ -26,6 +29,9 @@ const demoOnly = (screen: ReactNode, section: "finance" | "tasks" | "review" | "
   env.demo ? screen : <SoonPage section={section} />;
 
 const screens: Record<string, () => ReactNode> = {
+  [teacherRoutes.tests]: () => (env.demo ? <TasksPage tab="mine" /> : <LiveTestsPage />),
+  [teacherRoutes.works]: () => (env.demo ? <TasksPage tab="mine" /> : <LiveWorksPage />),
+  [teacherRoutes.settings]: () => <LiveSettingsPage />,
   [teacherRoutes.overview]: () => (env.demo ? <OverviewPage /> : <LiveOverviewPage />),
   [teacherRoutes.schedule]: () => (env.demo ? <SchedulePage /> : <LiveSchedulePage />),
   [teacherRoutes.students]: () => (env.demo ? <StudentsPage /> : <LiveStudentsPage />),

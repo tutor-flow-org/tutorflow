@@ -17,6 +17,8 @@ export function CabinetShell({ pathname, children }: { pathname: string; childre
     teacherRoutes.tasksCreate,
     teacherRoutes.tasksBank,
     teacherRoutes.tasksMine,
+    teacherRoutes.tests,
+    teacherRoutes.works,
     teacherRoutes.review,
   ].some((path) => pathname === path);
 

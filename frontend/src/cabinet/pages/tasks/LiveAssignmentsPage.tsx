@@ -37,6 +37,8 @@ const buttonLinks = [
   { href: teacherRoutes.tasksCreate, title: "Создать материал" },
   { href: teacherRoutes.tasksBank, title: "Мои материалы" },
   { href: teacherRoutes.tasksMine, title: "Коллекции" },
+  { href: teacherRoutes.tests, title: "Интерактивные тесты" },
+  { href: teacherRoutes.works, title: "Назначенные работы" },
 ];
 
 function MaterialEditor({

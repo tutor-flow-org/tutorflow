@@ -59,7 +59,7 @@ export function createMockAuthApi(): AuthApi {
         cabinets = { ...cabinets, teacherEnabled: true };
       }),
     profile: () => respond(() => profile),
-    updateProfile: (value) => respond(() => (profile = value)),
+    updateProfile: (value) => respond(() => (profile = { ...profile, ...value })),
     logout: () => respond(() => undefined),
   };
 }
