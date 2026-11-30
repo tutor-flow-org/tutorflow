@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { lessonsApi, type LiveLesson } from "../../../api/lessons";
 import { studentsApi, type TeacherCard } from "../../../api/students";
 import { addDays } from "../../../model/dates";
@@ -31,22 +31,30 @@ export function mergeLessons(current: LiveLesson[], changed: LiveLesson[]): Live
  */
 export function useLiveSchedule(range: DateRange, timeZone: string) {
   const [state, setState] = useState<LiveScheduleState>({ kind: "loading" });
+  const sequence = useRef(0);
   const { from, to } = windowOf(range, timeZone);
 
   const load = useCallback(async () => {
+    const id = ++sequence.current;
     try {
       // API возвращает карточки всех состояний одним списком с курсором.
       const [lessons, cards] = await Promise.all([lessonsApi.list(from, to), studentsApi.cards()]);
-      setState({ kind: "ready", lessons, cards });
+      if (sequence.current === id) setState({ kind: "ready", lessons, cards });
     } catch {
-      setState((current) => (current.kind === "ready" ? current : { kind: "failed" }));
+      if (sequence.current === id) setState({ kind: "failed" });
     }
   }, [from, to]);
 
   useEffect(() => {
-    // Окно — внешний источник; состояние выставляется после ответа сервера.
+    // При смене окна не показываем данные предыдущего диапазона.
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState({ kind: "loading" });
     void load();
+    return () => {
+      // Это счётчик сетевых запросов, а не DOM-ref: аннулируем все незавершённые ответы.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      sequence.current++;
+    };
   }, [load]);
 
   const retry = () => {

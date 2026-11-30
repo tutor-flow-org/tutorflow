@@ -30,6 +30,7 @@ export function CabinetShell({ pathname, children }: { pathname: string; childre
           (pathname === teacherRoutes.overview ||
             pathname === teacherRoutes.schedule ||
             pathname === teacherRoutes.students ||
+            pathname === teacherRoutes.groups ||
             pathname === teacherRoutes.finance ||
             isStudio) &&
             styles.home,

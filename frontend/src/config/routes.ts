@@ -17,6 +17,7 @@ export const teacherRoutes = {
   works: "/teacher/tasks/works",
   schedule: "/teacher/schedule",
   students: "/teacher/students",
+  groups: "/teacher/groups",
   tasksCreate: "/teacher/tasks",
   tasksBank: "/teacher/tasks/bank",
   tasksMine: "/teacher/tasks/mine",

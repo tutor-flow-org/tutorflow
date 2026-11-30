@@ -23,6 +23,7 @@ type Props = {
   students: ComboboxStudent[];
   /** Тип урока (индивидуальный, группа, пробный) есть только у тестовых данных. */
   showType?: boolean;
+  lessonTypes?: LessonType[];
   filters: LessonFilters;
   summary: string;
   lessonCount?: number;
@@ -33,6 +34,7 @@ type Props = {
 export function ScheduleFilters({
   students,
   showType = true,
+  lessonTypes = Object.keys(text.types) as LessonType[],
   filters,
   summary,
   lessonCount,
@@ -82,7 +84,7 @@ export function ScheduleFilters({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{text.filters.allTypes}</SelectItem>
-              {(Object.keys(text.types) as LessonType[]).map((type) => (
+              {lessonTypes.map((type) => (
                 <SelectItem key={type} value={type}>
                   {text.types[type]}
                 </SelectItem>

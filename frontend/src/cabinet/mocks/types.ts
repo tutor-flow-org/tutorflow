@@ -206,6 +206,7 @@ export type LessonOutcome = "scheduled" | "completed" | "no_show" | "cancelled";
 export type ScheduleLesson = {
   id: string;
   studentId: string;
+  participantIds?: string[];
   date: string;
   start: string;
   durationMin: number;
@@ -222,4 +223,6 @@ export type ScheduleData = {
   now: string;
   work: WorkHours;
   lessons: ScheduleLesson[];
+  /** Рабочий календарь не считает произвольные часы доступностью для записи. */
+  showFreeWindows?: boolean;
 };

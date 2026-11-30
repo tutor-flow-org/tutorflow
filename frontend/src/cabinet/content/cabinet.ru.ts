@@ -44,6 +44,7 @@ const teacherNav: NavItem[] = [
   { path: teacherRoutes.overview, label: "Главная", icon: "home" },
   { path: teacherRoutes.schedule, label: "Расписание", icon: "calendar" },
   { path: teacherRoutes.students, label: "Ученики", icon: "users" },
+  { path: teacherRoutes.groups, label: "Группы", icon: "users" },
   {
     path: teacherRoutes.tasksCreate,
     label: "Задания",
@@ -352,7 +353,7 @@ export const cabinet = {
           chooseStudent: "Выберите ученика",
           notLinkedHint:
             "Урок можно поставить ученику, который принял приглашение. Остальные появятся здесь после принятия.",
-          noStudents: "Пока некого записать: пригласите ученика во вкладке «Ученики».",
+          noStudents: "Пока некого записать: создайте карточку во вкладке «Ученики».",
           topic: "Тема урока",
           topicPlaceholder: "Например, Н и НН в причастиях",
           date: "Дата",
@@ -377,10 +378,10 @@ export const cabinet = {
           cancel: "Отмена",
           errors: {
             student: "Выберите ученика",
-            topic: "Напишите тему урока",
+            date: "Укажите дату и время",
             past: "Это время уже прошло",
             future: "Проведённый урок должен быть в прошлом",
-            duration: "Длительность — от 15 до 240 минут",
+            duration: "Длительность — от 5 до 480 минут",
             count: "В серии от 2 до 26 уроков",
           },
         },

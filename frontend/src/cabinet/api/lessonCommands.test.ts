@@ -65,21 +65,20 @@ describe("операции урока по текущему API", () => {
     expect(calls[1]?.body).toEqual({ expected_version: 4, private_notes: "Повторить" });
   });
 
-  it("запрос переноса использует новый контракт и не отправляет пустую причину", async () => {
+  it("преподаватель переносит урок через PATCH с ожидаемой версией", async () => {
     responses.push(
       json({ csrf_token: "csrf" }),
-      json({ id: "33333333-3333-4333-8333-333333333333" }, 201),
+      json({ ...view, starts_at: "2026-11-24T10:00:00Z" }),
     );
-    await lessonsApi.propose(lesson, "2026-11-24T10:00:00Z", 60, " ");
+    await lessonsApi.reschedule(lesson, "2026-11-24T10:00:00Z", 60);
     expect(calls[1]).toMatchObject({
-      url: `/api/v1/lessons/${lesson.id}/change-requests`,
-      method: "POST",
+      url: `/api/v1/lessons/${lesson.id}`,
+      method: "PATCH",
     });
     expect(calls[1]?.body).toEqual({
       expected_version: 4,
-      kind: "reschedule",
-      proposed_start: "2026-11-24T10:00:00Z",
-      reason: null,
+      starts_at: "2026-11-24T10:00:00Z",
+      duration_minutes: 60,
     });
   });
 

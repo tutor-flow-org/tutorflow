@@ -4,6 +4,7 @@ import { teacherRoutes, studentRoutes } from "../config/routes";
 import { CabinetShell } from "./layout/CabinetShell";
 import { ExamPage } from "./pages/ExamPage";
 import { FinancePage } from "./pages/finance/FinancePage";
+import { LiveGroupsPage } from "./pages/groups/LiveGroupsPage";
 import { HomeworkPage } from "./pages/HomeworkPage";
 import { MaterialsPage } from "./pages/learn/MaterialsPage";
 import { LiveOverviewPage } from "./pages/overview/LiveOverviewPage";
@@ -35,6 +36,7 @@ const screens: Record<string, () => ReactNode> = {
   [teacherRoutes.overview]: () => (env.demo ? <OverviewPage /> : <LiveOverviewPage />),
   [teacherRoutes.schedule]: () => (env.demo ? <SchedulePage /> : <LiveSchedulePage />),
   [teacherRoutes.students]: () => (env.demo ? <StudentsPage /> : <LiveStudentsPage />),
+  [teacherRoutes.groups]: () => (env.demo ? <StudentsPage /> : <LiveGroupsPage />),
   [teacherRoutes.tasksCreate]: () =>
     env.demo ? <TasksPage tab="create" /> : <LiveAssignmentsPage tab="create" />,
   [teacherRoutes.tasksBank]: () =>

@@ -177,6 +177,13 @@ export function LiveStudentsPage() {
         onClose={() => go({ studentId: null })}
         onCloseAutoFocus={restoreFocus}
         onChanged={(card) => update((current) => placeCard(current, card))}
+        onDeleted={(id) => {
+          update((current) => ({
+            active: current.active.filter((card) => card.id !== id),
+            archived: current.archived.filter((card) => card.id !== id),
+          }));
+          go({ studentId: null });
+        }}
       />
       <Dialog
         open={creating}

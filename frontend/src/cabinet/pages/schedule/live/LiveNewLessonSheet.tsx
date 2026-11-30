@@ -1,18 +1,24 @@
-import { useState, type ReactNode } from "react";
-import { lessonsApi, lessonsErrorCode, type LiveLesson } from "../../../api/lessons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lessonsApi, lessonWarning, type LiveLesson } from "../../../api/lessons";
+import { groupsApi, rubPrice, type Group } from "../../../api/groups";
+import { teachingSettingsApi } from "../../../api/teachingSettings";
+import { describeError } from "../../../../shared/api/client";
+import { profilesApi, type LearningProfile } from "../../students/live/profilesApi";
 import type { TeacherCard } from "../../../api/students";
 import { cabinet } from "../../../content/cabinet.ru";
 import {
   attemptKey,
   liveDraftErrors,
   MAX_SERIES_COUNT,
+  MAX_LIVE_DURATION,
+  MIN_LIVE_DURATION,
   MIN_SERIES_COUNT,
   TITLE_MAX,
   type LiveDraft,
   type LiveDraftError,
 } from "../../../model/liveLesson";
-import { MAX_DURATION_MIN, MIN_DURATION_MIN, TIME_STEP_MIN } from "../../../model/newLesson";
-import { nowIn, zonedToUtc } from "../../../model/zoned";
+import { TIME_STEP_MIN } from "../../../model/newLesson";
+import { nowIn, zonedParts, zonedToUtc } from "../../../model/zoned";
 import { Button } from "../../../ui/Button";
 import { useNotifier } from "../../../ui/Notifications";
 import { Input } from "@/shared/ui/kit/input";
@@ -33,7 +39,6 @@ import {
 } from "@/shared/ui/kit/sheet";
 
 const text = cabinet.teacher.schedule.live.create;
-const errorsText = cabinet.teacher.schedule.live.errors;
 const DEFAULT_DURATION = 60;
 const DEFAULT_COUNT = 8;
 const DEFAULT_START = "16:00";
@@ -90,12 +95,65 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
     repeat: false,
     count: DEFAULT_COUNT,
   });
+  const [price, setPrice] = useState("");
+  const [defaultPrice, setDefaultPrice] = useState<string | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [groupId, setGroupId] = useState("");
+  const [profiles, setProfiles] = useState<LearningProfile[]>([]);
+  const [profileId, setProfileId] = useState("");
+  const [lookupError, setLookupError] = useState("");
+  const durationTouched = useRef(false);
+  const [confirmation, setConfirmation] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void teachingSettingsApi.get().then(
+      (settings) => {
+        if (!alive) return;
+        setDefaultPrice(settings.default_price?.amount ?? null);
+        if (!durationTouched.current)
+          setDraft((current) => ({ ...current, durationMin: settings.duration_minutes }));
+      },
+      (error) => {
+        if (alive) setLookupError(describeError(error));
+      },
+    );
+    void groupsApi.list().then(
+      (items) => {
+        if (alive) setGroups(items.filter((group) => !group.archived));
+      },
+      (error) => {
+        if (alive) setLookupError(describeError(error));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!draft.cardId || groupId) return;
+    let alive = true;
+    void profilesApi.list(draft.cardId).then(
+      (items) => {
+        if (alive) setProfiles(items);
+      },
+      (error) => {
+        if (alive) setLookupError(describeError(error));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [draft.cardId, groupId]);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [attempt, setAttempt] = useState<{ key: string; payload: string } | null>(null);
 
-  const errors = liveDraftErrors(draft, today, now);
+  const errors = liveDraftErrors({ ...draft, cardId: groupId || draft.cardId }, today, now);
+  const selectedProfile = profiles.find((profile) => profile.id === profileId);
+  const inheritedPrice = selectedProfile?.price.amount ?? defaultPrice;
+  const explicitPrice = rubPrice(price);
+  const priceValid = Boolean(groupId || (price.trim() ? explicitPrice : inheritedPrice !== null));
   const errorOf = (error: LiveDraftError) =>
     tried && errors.includes(error) ? text.errors[error] : undefined;
   const update = (patch: Partial<LiveDraft>) => {
@@ -113,8 +171,26 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
 
   const submit = async () => {
     setTried(true);
-    if (errors.length > 0 || busy) return;
-    const payload = JSON.stringify({ ...draft, title: draft.title.trim(), timeZone });
+    if (errors.length > 0 || busy || !priceValid || createdSeries) return;
+    const startsAt = zonedToUtc(draft.date, draft.start, timeZone);
+    const local = zonedParts(startsAt, timeZone);
+    if (local.date !== draft.date || local.time !== draft.start) {
+      setFailure("Такого местного времени нет. Выберите другое время.");
+      return;
+    }
+    const recipients = groupId
+      ? { groupId }
+      : {
+          ...(explicitPrice ? { price: explicitPrice.amount } : {}),
+          ...(selectedProfile ? { profileId: selectedProfile.id } : {}),
+        };
+    const payload = JSON.stringify({
+      ...draft,
+      title: draft.title.trim(),
+      timeZone,
+      recipients,
+      confirmation,
+    });
     const next = attemptKey(attempt, payload, () => crypto.randomUUID());
     setAttempt(next);
     setBusy(true);
@@ -122,26 +198,44 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
     try {
       const single = {
         cardId: draft.cardId ?? "",
-        startsAt: zonedToUtc(draft.date, draft.start, timeZone),
+        startsAt,
+        timezone: timeZone,
         durationMinutes: draft.durationMin,
         title: draft.title.trim(),
         clientRequestId: next.key,
+        ...recipients,
+        confirmation,
       };
-      const created = draft.repeat
-        ? await lessonsApi.createSeries({
-            ...seriesInput(),
-            title: draft.title.trim(),
-            clientRequestId: next.key,
-          })
-        : [await lessonsApi.create(single)];
-      notify(draft.repeat ? text.createdSeries(created.length) : text.created);
-      onCreated(created);
+      if (draft.repeat) {
+        const result = await lessonsApi.createSeries({
+          ...seriesInput(),
+          title: draft.title.trim(),
+          clientRequestId: next.key,
+          ...recipients,
+          confirmation,
+        });
+        notify(
+          `Серия сохранена. Подготовлено занятий: ${result.lessons.length}. Конфликтов: ${result.conflicts.length}.`,
+        );
+        if (result.conflicts.length) {
+          setFailure(
+            `Не подготовлены даты: ${result.conflicts.map((item) => `${item.local_date} ${item.local_time}`).join(", ")}. Серия уже сохранена.`,
+          );
+          // Закрытие формы после ознакомления исключает повторное создание серии.
+          setCreatedSeries(result.lessons);
+        } else onCreated(result.lessons);
+      } else {
+        const created = await lessonsApi.create(single);
+        notify(lessonWarning(created) ?? text.created);
+        onCreated([created]);
+      }
     } catch (error) {
-      setFailure(errorsText[lessonsErrorCode(error)]);
+      setFailure(describeError(error));
     } finally {
       setBusy(false);
     }
   };
+  const [createdSeries, setCreatedSeries] = useState<LiveLesson[] | null>(null);
 
   return (
     <form
@@ -160,43 +254,113 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
       </SheetHeader>
 
       <div className="grid gap-4 overflow-y-auto p-4">
-        {linked.length === 0 ? (
-          <p className="m-0 rounded-xl border border-dashed p-4 text-sm font-semibold text-muted-foreground">
-            {text.noStudents}
-          </p>
-        ) : (
-          <Field label={text.student} error={errorOf("student")}>
-            <Select value={draft.cardId ?? ""} onValueChange={(cardId) => update({ cardId })}>
-              <SelectTrigger
-                aria-label={text.student}
-                aria-invalid={Boolean(errorOf("student"))}
-                className="w-full"
-              >
-                <SelectValue placeholder={text.chooseStudent} />
-              </SelectTrigger>
-              <SelectContent>
-                {linked.map((card) => (
-                  <SelectItem key={card.id} value={card.id}>
-                    {card.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {groups.length > 0 && (
+          <Field label="Группа (необязательно)">
+            <select
+              className="w-full rounded-xl border bg-card p-2 text-sm"
+              value={groupId}
+              onChange={(event) => setGroupId(event.target.value)}
+            >
+              <option value="">Индивидуальный урок</option>
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
           </Field>
         )}
+        {!groupId &&
+          (linked.length === 0 ? (
+            <p className="m-0 rounded-xl border border-dashed p-4 text-sm font-semibold text-muted-foreground">
+              {text.noStudents}
+            </p>
+          ) : (
+            <Field label={text.student} error={errorOf("student")}>
+              <Select
+                value={draft.cardId ?? ""}
+                onValueChange={(cardId) => {
+                  setProfileId("");
+                  setProfiles([]);
+                  update({ cardId });
+                }}
+              >
+                <SelectTrigger
+                  aria-label={text.student}
+                  aria-invalid={Boolean(errorOf("student"))}
+                  className="w-full"
+                >
+                  <SelectValue placeholder={text.chooseStudent} />
+                </SelectTrigger>
+                <SelectContent>
+                  {linked.map((card) => (
+                    <SelectItem key={card.id} value={card.id}>
+                      {card.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          ))}
+        {!groupId && profiles.length > 0 && (
+          <Field label="Учебный профиль">
+            <select
+              className="w-full rounded-xl border bg-card p-2 text-sm"
+              value={profileId}
+              onChange={(event) => setProfileId(event.target.value)}
+            >
+              <option value="">Без профиля</option>
+              {profiles.map((profile) => (
+                <option key={profile.id} value={profile.id}>
+                  {profile.subject ?? "Профиль"} · {profile.price.amount} ₽
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {!groupId && (
+          <Field
+            label="Стоимость урока, ₽"
+            hint={
+              inheritedPrice !== null
+                ? `По умолчанию ${inheritedPrice} ₽`
+                : "Укажите стоимость, 0 — бесплатный урок"
+            }
+            error={tried && !priceValid ? "Укажите сумму в рублях" : undefined}
+          >
+            <Input
+              inputMode="decimal"
+              value={price}
+              onChange={(event) => setPrice(event.target.value)}
+              placeholder={inheritedPrice ?? "0.00"}
+            />
+          </Field>
+        )}
+        {lookupError && (
+          <p role="alert" className="text-sm text-destructive">
+            Не удалось загрузить часть настроек: {lookupError}
+          </p>
+        )}
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={confirmation}
+            onChange={(event) => setConfirmation(event.target.checked)}
+          />
+          Запросить подтверждение участия
+        </label>
 
-        <Field label={text.topic} error={errorOf("topic")}>
+        <Field label={text.topic} hint="необязательно">
           <Input
             value={draft.title}
             maxLength={TITLE_MAX}
             placeholder={text.topicPlaceholder}
-            aria-invalid={Boolean(errorOf("topic"))}
             onChange={(event) => update({ title: event.target.value })}
           />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label={text.date} error={errorOf("past") ?? errorOf("future")}>
+          <Field label={text.date} error={errorOf("date") ?? errorOf("past") ?? errorOf("future")}>
             <Input
               type="date"
               value={draft.date}
@@ -220,12 +384,15 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
           <Input
             type="number"
             inputMode="numeric"
-            min={MIN_DURATION_MIN}
-            max={MAX_DURATION_MIN}
-            step={TIME_STEP_MIN}
+            min={MIN_LIVE_DURATION}
+            max={MAX_LIVE_DURATION}
+            step={1}
             value={draft.durationMin || ""}
             aria-invalid={Boolean(errorOf("duration"))}
-            onChange={(event) => update({ durationMin: Number(event.target.value) })}
+            onChange={(event) => {
+              durationTouched.current = true;
+              update({ durationMin: Number(event.target.value) });
+            }}
           />
         </Field>
 
@@ -272,12 +439,25 @@ function Form({ seed, cards, timeZone, onClose, onCreated }: Props & { seed: Liv
       </div>
 
       <SheetFooter className="mt-auto grid grid-cols-2 gap-2">
-        <Button type="button" onClick={onClose}>
+        <Button
+          type="button"
+          onClick={() => (createdSeries ? onCreated(createdSeries) : onClose())}
+        >
           {text.cancel}
         </Button>
-        <Button type="submit" variant="primary" disabled={busy || linked.length === 0}>
-          {draft.repeat ? text.submitSeries(draft.count) : text.submit}
-        </Button>
+        {createdSeries ? (
+          <Button type="button" variant="primary" onClick={() => onCreated(createdSeries)}>
+            К расписанию
+          </Button>
+        ) : (
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy || (!groupId && linked.length === 0)}
+          >
+            {draft.repeat ? text.submitSeries(draft.count) : text.submit}
+          </Button>
+        )}
       </SheetFooter>
     </form>
   );

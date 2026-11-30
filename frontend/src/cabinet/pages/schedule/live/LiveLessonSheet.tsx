@@ -11,9 +11,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   lessonsApi,
   lessonsErrorCode,
+  lessonWarning,
   toScheduleLesson,
+  type Attendance,
   type LiveLesson,
 } from "../../../api/lessons";
+import { describeError } from "../../../../shared/api/client";
+import { teacherRoutes } from "../../../../config/routes";
 import type { TeacherCard } from "../../../api/students";
 import { cabinet } from "../../../content/cabinet.ru";
 import { lessonsText } from "../../../content/lessons.ru";
@@ -49,7 +53,110 @@ type Props = {
   onConflict: () => void;
 };
 
-type Asking = "cancel" | "noShow" | null;
+type Asking = "cancel" | null;
+
+const replyLabels: Record<string, string> = {
+  not_required: "Не требуется",
+  pending: "Ожидается",
+  accepted: "Подтверждено",
+  declined: "Отказ",
+  expired: "Срок истёк",
+};
+
+function CompletionForm({
+  lesson,
+  busy,
+  onSave,
+}: {
+  lesson: LiveLesson;
+  busy: boolean;
+  onSave: (
+    status: "completed" | "no_show",
+    notes: string,
+    marks: { card_id: string; attendance: Attendance }[],
+  ) => void;
+}) {
+  const [status, setStatus] = useState<"completed" | "no_show">(
+    lesson.status === "no_show" ? "no_show" : "completed",
+  );
+  const participants = lesson.participants ?? [];
+  const [marks, setMarks] = useState<Record<string, Attendance>>(() =>
+    Object.fromEntries(participants.map((part) => [part.card_id, part.attendance])),
+  );
+  const [notes, setNotes] = useState(lesson.completionNotes ?? "");
+  const field = "w-full rounded-md border border-input bg-card p-2 text-sm";
+  return (
+    <form
+      className="grid gap-3 px-4 py-3"
+      aria-label="Результат занятия"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave(
+          status,
+          notes,
+          participants.map((part) => ({
+            card_id: part.card_id,
+            attendance:
+              status === "no_show" && marks[part.card_id] === "present"
+                ? "unmarked"
+                : (marks[part.card_id] ?? "unmarked"),
+          })),
+        );
+      }}
+    >
+      <h3 className="m-0 text-sm font-bold">Результат занятия</h3>
+      <label className="grid gap-1 text-sm font-bold">
+        Итог
+        <select
+          className={field}
+          value={status}
+          onChange={(event) => setStatus(event.target.value as "completed" | "no_show")}
+        >
+          <option value="completed">Проведено</option>
+          <option value="no_show">Не состоялось</option>
+        </select>
+      </label>
+      {participants.map((part) => (
+        <label key={part.card_id} className="grid gap-1 text-sm font-bold">
+          Посещаемость: {part.name}
+          {part.cancelled ? " (отменено)" : ""}
+          <select
+            className={field}
+            value={
+              status === "no_show" && marks[part.card_id] === "present"
+                ? "unmarked"
+                : (marks[part.card_id] ?? "unmarked")
+            }
+            onChange={(event) =>
+              setMarks((current) => ({
+                ...current,
+                [part.card_id]: event.target.value as Attendance,
+              }))
+            }
+          >
+            <option value="unmarked">Не отмечено</option>
+            <option value="absent">Отсутствовал</option>
+            {status === "completed" && !part.cancelled && (
+              <option value="present">Присутствовал</option>
+            )}
+          </select>
+        </label>
+      ))}
+      <label className="grid gap-1 text-sm font-bold">
+        Комментарий к результату
+        <textarea
+          className={field}
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          rows={2}
+        />
+      </label>
+      <Button type="submit" variant="primary" disabled={busy}>
+        Сохранить результат
+      </Button>
+    </form>
+  );
+}
 
 /** Действия зависят от состояния и времени урока: отмена — до начала, отметка — после окончания (LES, SCHEDULE-5). */
 export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, onConflict }: Props) {
@@ -74,12 +181,12 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
     try {
       const changed = await operation();
       onChanged(changed);
-      notify(text.sheet.done[changed.status]);
+      notify(lessonWarning(changed) ?? text.sheet.done[changed.status]);
       setAsking(null);
       setReason("");
     } catch (error) {
       const code = lessonsErrorCode(error);
-      notify(text.errors[code]);
+      notify(describeError(error));
       if (code === "versionConflict" || code === "stateConflict") onConflict();
     } finally {
       setBusy(false);
@@ -89,7 +196,13 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
   const view = lesson ? toScheduleLesson(lesson, timeZone) : null;
   const { today, now } = nowIn(timeZone);
   const phase = view ? lessonPhase(view, today, now) : "upcoming";
-  const name = card?.name ?? text.unknownStudent;
+  const name =
+    lesson?.group?.name ??
+    (lesson && (lesson.participants?.length ?? 0) > 1
+      ? lesson.participants?.map((part) => part.name).join(", ")
+      : null) ??
+    card?.name ??
+    text.unknownStudent;
 
   const countdown =
     view && lesson?.status === "scheduled" && phase === "upcoming" && view.date === today
@@ -114,15 +227,19 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                 name={name}
                 goal={undefined}
                 initials={initialsOf(name)}
-                color={cardColor(lesson.cardId)}
-                studentHref={liveStudentsHref(
-                  card?.status === "archived" ? "archived" : "active",
-                  lesson.cardId,
-                )}
+                color={cardColor(view.studentId)}
+                studentHref={
+                  lesson.group
+                    ? teacherRoutes.groups
+                    : liveStudentsHref(
+                        card?.status === "archived" ? "archived" : "active",
+                        lesson.cardId,
+                      )
+                }
               >
                 <span className={styles.chip}>
                   <UserRound size={15} aria-hidden="true" />
-                  {schedule.types.individual}
+                  {schedule.types[view.type]}
                 </span>
                 {lesson.seriesId && (
                   <span className={styles.chip}>
@@ -136,6 +253,40 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                 <LessonDetailsRow icon={BookOpen} label={schedule.lesson.topicLabel}>
                   {lesson.title || schedule.lesson.noTopic}
                 </LessonDetailsRow>
+                {lessonWarning(lesson) && (
+                  <p role="status" className="text-sm font-semibold">
+                    {lessonWarning(lesson)}
+                  </p>
+                )}
+                {lesson.totalPrice && (
+                  <LessonDetailsRow icon={UserRound} label="Стоимость занятия">
+                    {lesson.totalPrice.amount} ₽
+                  </LessonDetailsRow>
+                )}
+                {!!lesson.participants?.length && (
+                  <div className="grid gap-2 rounded-xl border p-3">
+                    <h3 className="m-0 text-sm font-bold">Участники</h3>
+                    {lesson.participants.map((part) => (
+                      <div key={part.card_id} className="grid gap-1 text-sm">
+                        <a
+                          className="font-bold text-primary underline"
+                          href={liveStudentsHref("active", part.card_id)}
+                        >
+                          {part.name}
+                        </a>
+                        <span>
+                          {part.profile_subject ? `${part.profile_subject} · ` : ""}
+                          {part.price?.amount} ₽
+                        </span>
+                        <span>
+                          {part.cancelled
+                            ? "Участие отменено"
+                            : `Подтверждение: ${replyLabels[part.confirmation?.state] ?? "Нет данных"}`}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {lesson.description && (
                   <LessonDetailsRow icon={BookOpen} label={lessonsText.edit.description}>
                     {lesson.description}
@@ -170,7 +321,7 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                 {asking && (
                   <label className="grid gap-1.5 px-4 pt-4">
                     <span className="text-xs font-bold text-muted-foreground">
-                      {asking === "cancel" ? text.sheet.cancelReason : text.sheet.noShowReason}
+                      {text.sheet.cancelReason}
                       <span className="font-semibold"> · {text.sheet.cancelReasonHint}</span>
                     </span>
                     <textarea
@@ -181,6 +332,16 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                       onChange={(event) => setReason(event.target.value)}
                     />
                   </label>
+                )}
+                {phase === "ended" && lesson.status !== "cancelled" && (
+                  <CompletionForm
+                    key={`${lesson.id}-${lesson.version}`}
+                    lesson={lesson}
+                    busy={busy}
+                    onSave={(status, notes, marks) =>
+                      void run(() => lessonsApi.attendance(lesson, status, notes, marks))
+                    }
+                  />
                 )}
                 <LessonPanels
                   lesson={lesson}
@@ -223,20 +384,6 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                   {text.sheet.markLater}
                 </p>
               )}
-              {lesson.status === "scheduled" && phase === "ended" && !asking && (
-                <>
-                  <Button
-                    variant="primary"
-                    disabled={busy}
-                    onClick={() => void run(() => lessonsApi.attendance(lesson, "completed"))}
-                  >
-                    {text.sheet.completed}
-                  </Button>
-                  <Button disabled={busy} onClick={() => setAsking("noShow")}>
-                    {text.sheet.noShow}
-                  </Button>
-                </>
-              )}
               {asking && (
                 <>
                   <Button disabled={busy} onClick={() => setAsking(null)}>
@@ -245,15 +392,9 @@ export function LiveLessonSheet({ lesson, card, timeZone, onClose, onChanged, on
                   <Button
                     variant="primary"
                     disabled={busy}
-                    onClick={() =>
-                      void run(() =>
-                        asking === "cancel"
-                          ? lessonsApi.cancel(lesson, reason)
-                          : lessonsApi.attendance(lesson, "no_show", reason),
-                      )
-                    }
+                    onClick={() => void run(() => lessonsApi.cancel(lesson, reason))}
                   >
-                    {asking === "cancel" ? text.sheet.confirmCancel : text.sheet.noShow}
+                    {text.sheet.confirmCancel}
                   </Button>
                 </>
               )}

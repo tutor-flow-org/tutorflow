@@ -5,8 +5,6 @@ import { toScheduleLesson, type LiveLesson } from "../../../api/lessons";
 import { cabinet } from "../../../content/cabinet.ru";
 import type { ScheduleData } from "../../../mocks/types";
 import { cardColor } from "../../../model/cardColor";
-import { addDays } from "../../../model/dates";
-import { upcomingFreeWindows } from "../../../model/freeSlots";
 import { filterLessons, lessonsBetween, type LessonFilters } from "../../../model/lessons";
 import { initialsOf } from "../../../model/newStudent";
 import { workHoursFor } from "../../../model/scheduleLayout";
@@ -27,18 +25,13 @@ import { LiveLessonSheet } from "./LiveLessonSheet";
 import { LiveNewLessonSheet, type LiveLessonSeed } from "./LiveNewLessonSheet";
 import { livePeople } from "./livePeople";
 import { CalendarBlocks } from "./CalendarBlocks";
+import { TeacherAvailability } from "./TeacherAvailability";
 import { useLiveSchedule } from "./useLiveSchedule";
 
 const text = cabinet.teacher.schedule;
 const noFilters: LessonFilters = { studentId: null, type: null };
 /** Базовая сетка дня рабочей сборки; уроки вне её расширяют сетку. */
 const BASE_HOURS = { start: "09:00", end: "21:00", minFreeWindowMin: 90 };
-
-function eachDate(from: string, to: string): string[] {
-  const dates: string[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
-  return dates;
-}
 
 /** Расписание рабочей сборки: те же виды, что в демо, но уроки и действия — по API lessons. */
 export function LiveSchedulePage() {
@@ -70,19 +63,10 @@ export function LiveSchedulePage() {
     [scheduleLessons, filters],
   );
 
-  // Отменённый урок время не занимает: data.lessons — для свободных окон.
-  const busyLessons = scheduleLessons.filter((lesson) => lesson.status !== "cancelled");
   const work = workHoursFor(BASE_HOURS, scheduleLessons);
-  const data: ScheduleData = { today, now, work, lessons: busyLessons };
+  const data: ScheduleData = { today, now, work, lessons: scheduleLessons, showFreeWindows: false };
   const lessonCount = lessonsBetween(lessons, range.from, range.to).filter(
     (lesson) => lesson.status !== "cancelled",
-  ).length;
-  const windowCount = upcomingFreeWindows(
-    busyLessons,
-    eachDate(range.from, range.to),
-    BASE_HOURS,
-    today,
-    now,
   ).length;
   const filterStudents = (ready?.cards ?? [])
     .filter((card) => card.status === "active")
@@ -164,15 +148,17 @@ export function LiveSchedulePage() {
       />
       <ScheduleFilters
         students={filterStudents}
-        showType={false}
+        lessonTypes={["individual", "group"]}
         filters={filters}
-        summary={text.summary(lessonCount, windowCount)}
+        summary={`${lessonCount} ${text.summaryLessons(lessonCount)}`}
         lessonCount={lessonCount}
-        windowCount={windowCount}
         onFilters={setFilters}
       />
       {body()}
       <CalendarBlocks timezone={timezone} />
+      <div className="m-4">
+        <TeacherAvailability timezone={timezone} onChanged={() => void reload()} />
+      </div>
       <Button
         variant="primary"
         icon={Plus}

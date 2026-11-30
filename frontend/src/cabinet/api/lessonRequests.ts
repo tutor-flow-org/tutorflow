@@ -9,6 +9,8 @@ export type RescheduleRequest = {
   lessonId: string;
   scope: "one" | "following";
   requesterRole: RequesterRole;
+  kind: "reschedule" | "cancel";
+  cardId: string;
   occurrences: { lessonId: string; startsAt: string; proposedStartsAt: string }[];
   reason: string | null;
   status: "pending" | "accepted" | "declined" | "withdrawn" | "expired" | "superseded";
@@ -56,6 +58,8 @@ function toRequest(view: ChangeView, role: CabinetRole): RescheduleRequest {
     lessonId: view.lesson_id,
     scope: "one",
     requesterRole: role,
+    kind: view.kind,
+    cardId: view.card_id,
     occurrences: view.proposed_start
       ? [
           {

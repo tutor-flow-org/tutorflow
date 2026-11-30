@@ -3,6 +3,8 @@ import { authApi, type Profile } from "../../../features/auth/api";
 import { describeError } from "../../../shared/api/client";
 import { useSession } from "../../session/SessionContext";
 import { Button } from "../../ui/Button";
+import { env } from "../../../config/env";
+import { TeachingSettingsSection } from "./TeachingSettingsSection";
 const field = "grid gap-2 text-sm font-bold";
 const input = "w-full rounded-xl border bg-card px-3 py-2 text-sm";
 export function LiveSettingsPage() {
@@ -90,6 +92,7 @@ export function LiveSettingsPage() {
           )}
         </div>
       )}
+      {!env.demo && <TeachingSettingsSection />}
     </section>
   );
 }

@@ -1,6 +1,7 @@
-import { MAX_DURATION_MIN, MIN_DURATION_MIN } from "./newLesson";
+export const MIN_LIVE_DURATION = 5;
+export const MAX_LIVE_DURATION = 480;
 
-/** Черновик урока рабочей сборки: тема обязательна, серия — одно и то же время раз в неделю (docs/api/lessons.md). */
+/** Черновик урока рабочей сборки: серия — одно и то же время раз в неделю (docs/api/lessons.md). */
 export type LiveDraft = {
   cardId: string | null;
   title: string;
@@ -13,7 +14,7 @@ export type LiveDraft = {
   recorded?: boolean;
 };
 
-export type LiveDraftError = "student" | "topic" | "past" | "future" | "duration" | "count";
+export type LiveDraftError = "student" | "date" | "past" | "future" | "duration" | "count";
 
 export const MIN_SERIES_COUNT = 2;
 export const MAX_SERIES_COUNT = 26;
@@ -22,15 +23,15 @@ export const TITLE_MAX = 120;
 export function liveDraftErrors(draft: LiveDraft, today: string, now: string): LiveDraftError[] {
   const errors: LiveDraftError[] = [];
   if (!draft.cardId) errors.push("student");
-  if (draft.title.trim() === "") errors.push("topic");
+  if (!draft.date || !draft.start) errors.push("date");
   const inPast = draft.date < today || (draft.date === today && draft.start <= now);
   if (draft.recorded) {
     if (!inPast) errors.push("future");
   } else if (inPast) errors.push("past");
   if (
     !Number.isInteger(draft.durationMin) ||
-    draft.durationMin < MIN_DURATION_MIN ||
-    draft.durationMin > MAX_DURATION_MIN
+    draft.durationMin < MIN_LIVE_DURATION ||
+    draft.durationMin > MAX_LIVE_DURATION
   )
     errors.push("duration");
   if (

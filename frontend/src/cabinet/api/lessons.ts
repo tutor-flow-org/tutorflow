@@ -1,9 +1,20 @@
-import { ApiError, request } from "../../shared/api/client";
+import { ApiError, request, requestAll } from "../../shared/api/client";
 import type { LessonOutcome, ScheduleLesson } from "../mocks/types";
 import { zonedParts, zonedToUtc } from "../model/zoned";
+import type { GroupPrice } from "./groups";
 
 /** Адаптер к текущему HTTP-контракту scheduling. */
-type Participant = { card_id: string; name: string; attendance: "unmarked" | "present" | "absent" };
+export type Attendance = "unmarked" | "present" | "absent";
+type Participant = {
+  card_id: string;
+  name: string;
+  attendance: Attendance;
+  price: GroupPrice;
+  profile_id: string | null;
+  profile_subject: string | null;
+  cancelled: boolean;
+  confirmation: { state: string; deadline: string | null };
+};
 type LessonView = {
   id: string;
   starts_at: string;
@@ -18,6 +29,10 @@ type LessonView = {
   version: number;
   group: { id: string; name: string } | null;
   participants: Participant[];
+  total_price?: GroupPrice;
+  completion_notes?: string | null;
+  warnings?: { code: string; event_id: string }[];
+  more_warnings?: boolean;
 };
 type LessonPage = { items: LessonView[]; next_after: { starts_at: string; id: string } | null };
 
@@ -35,6 +50,12 @@ export type LiveLesson = {
   outcomeReason: string | null;
   seriesId: string | null;
   seriesPosition: number | null;
+  group?: { id: string; name: string } | null;
+  participants?: Participant[];
+  totalPrice?: GroupPrice;
+  completionNotes?: string | null;
+  warnings?: { code: string; event_id: string }[];
+  moreWarnings?: boolean;
   isSeriesException: boolean;
   usesSeriesContent: boolean;
   version: number;
@@ -70,6 +91,11 @@ export type NewLessonInput = {
   durationMinutes: number;
   title: string;
   clientRequestId: string;
+  price?: string;
+  profileId?: string;
+  timezone?: string;
+  groupId?: string;
+  confirmation?: boolean;
 };
 export type NewSeriesInput = {
   cardId: string;
@@ -79,6 +105,10 @@ export type NewSeriesInput = {
   durationMinutes: number;
   title: string;
   clientRequestId: string;
+  price?: string;
+  profileId?: string;
+  groupId?: string;
+  confirmation?: boolean;
 };
 export const MAX_WINDOW_DAYS = 62;
 
@@ -106,6 +136,12 @@ function toLesson(view: LessonView): LiveLesson {
     outcomeReason: view.cancellation_reason,
     seriesId: view.series_id,
     seriesPosition: null,
+    group: view.group,
+    participants: view.participants,
+    totalPrice: view.total_price,
+    completionNotes: view.completion_notes,
+    warnings: view.warnings,
+    moreWarnings: view.more_warnings,
     isSeriesException: false,
     usesSeriesContent: false,
     version: view.version,
@@ -116,18 +152,43 @@ export function toScheduleLesson(lesson: LiveLesson, timeZone: string): Schedule
   const { date, time } = zonedParts(lesson.startsAt, timeZone);
   return {
     id: lesson.id,
-    studentId: lesson.cardId,
+    studentId: lesson.group?.id ?? lesson.cardId,
+    participantIds: lesson.participants?.map((part) => part.card_id),
     date,
     start: time,
     durationMin: lesson.durationMinutes,
-    type: "individual",
+    type: lesson.group ? "group" : "individual",
+    ...(lesson.group ? { groupTitle: lesson.group.name } : {}),
     recurring: lesson.seriesId !== null,
     status: lesson.status,
   };
 }
 
+export function lessonWarning(lesson: LiveLesson): string | null {
+  if (!lesson.warnings?.length) return null;
+  const kinds = new Set(lesson.warnings.map((warning) => warning.code));
+  const labels = [
+    ...(kinds.has("lesson_overlap") ? ["другими занятиями"] : []),
+    ...(kinds.has("calendar_block_overlap") ? ["личными блоками"] : []),
+  ];
+  return `Занятие сохранено, но пересекается с ${labels.length ? labels.join(" и ") : "другими событиями"}.`;
+}
+
 const lessonPath = (id: string) => `/lessons/${encodeURIComponent(id)}`;
 const seriesPath = (id: string) => `/lesson-series/${encodeURIComponent(id)}`;
+function recipients(input: Pick<NewLessonInput, "groupId" | "cardId" | "profileId" | "price">) {
+  return input.groupId
+    ? { group_id: input.groupId }
+    : {
+        participants: [
+          {
+            card_id: input.cardId,
+            ...(input.profileId ? { profile_id: input.profileId } : {}),
+            ...(input.price !== undefined ? { price: { amount: input.price } } : {}),
+          },
+        ],
+      };
+}
 const unsupported = (): never => {
   throw new ApiError(
     501,
@@ -163,7 +224,9 @@ export const lessonsApi = {
         starts_at: input.startsAt,
         duration_minutes: input.durationMinutes,
         title: input.title || null,
-        participants: [{ card_id: input.cardId }],
+        ...recipients(input),
+        ...(input.timezone ? { timezone: input.timezone } : {}),
+        ...(input.confirmation !== undefined ? { confirmation: input.confirmation } : {}),
         request_id: input.clientRequestId,
       }),
     ),
@@ -200,24 +263,36 @@ export const lessonsApi = {
         cancelled: false,
       }),
     ),
-  attendance: async (lesson: LiveLesson, status: "completed" | "no_show", reason?: string) =>
+  attendance: async (
+    lesson: LiveLesson,
+    status: "completed" | "no_show",
+    reason?: string,
+    attendance?: { card_id: string; attendance: Attendance }[],
+  ) =>
     toLesson(
       await request<LessonView>(`${lessonPath(lesson.id)}/completion`, "POST", {
         expected_version: lesson.version,
         outcome: status === "completed" ? "held" : "not_held",
-        attendance: lesson.cardId
-          ? [{ card_id: lesson.cardId, attendance: status === "completed" ? "present" : "absent" }]
-          : [],
+        attendance:
+          attendance ??
+          (lesson.cardId
+            ? [
+                {
+                  card_id: lesson.cardId,
+                  attendance: status === "completed" ? "present" : "absent",
+                },
+              ]
+            : []),
         ...(reason?.trim() ? { notes: reason.trim() } : {}),
       }),
     ),
   resetAttendance: unavailable<LiveLesson>,
   recordCompleted: unavailable<LiveLesson>,
   history: async (id: string): Promise<LessonChange[]> => {
-    const page = await request<{
-      items: { lesson: LessonView; kind: string; happened_at: string }[];
-    }>(`${lessonPath(id)}/history`);
-    return page.items.map((row) => ({
+    const rows = await requestAll<{ lesson: LessonView; kind: string; happened_at: string }>(
+      `${lessonPath(id)}/history`,
+    );
+    return rows.map((row) => ({
       version: row.lesson.version,
       event: row.kind,
       occurredAt: row.happened_at,
@@ -227,21 +302,22 @@ export const lessonsApi = {
       reason: null,
     }));
   },
-  propose: async (lesson: LiveLesson, startsAt: string, _durationMinutes: number, reason: string) =>
-    request<unknown>(`${lessonPath(lesson.id)}/change-requests`, "POST", {
-      expected_version: lesson.version,
-      kind: "reschedule",
-      proposed_start: startsAt,
-      reason: reason.trim() || null,
-    }),
   previewSeries: unavailable<SeriesOccurrence[]>,
-  createSeries: async (input: NewSeriesInput): Promise<LiveLesson[]> => {
+  createSeries: async (
+    input: NewSeriesInput,
+  ): Promise<{
+    lessons: LiveLesson[];
+    conflicts: { code: string; local_date: string; local_time: string }[];
+  }> => {
     const startsAt = zonedToUtc(
       input.firstLocalStart.slice(0, 10),
       input.firstLocalStart.slice(11, 16),
       input.timezone,
     );
-    await request<unknown>("/lesson-series", "POST", {
+    const series = await request<{
+      id: string;
+      conflicts: { code: string; local_date: string; local_time: string }[];
+    }>("/lesson-series", "POST", {
       recurrence: {
         frequency: "weekly",
         starts_at: startsAt,
@@ -253,13 +329,17 @@ export const lessonsApi = {
         timezone: input.timezone,
         duration_minutes: input.durationMinutes,
         title: input.title || null,
-        participants: [{ card_id: input.cardId }],
+        ...recipients(input),
+        ...(input.confirmation !== undefined ? { confirmation: input.confirmation } : {}),
       },
       request_id: input.clientRequestId,
     });
     const from = startsAt;
     const to = new Date(new Date(startsAt).getTime() + input.count * 7 * 86_400_000).toISOString();
-    return lessonsApi.list(from, to);
+    return {
+      lessons: (await lessonsApi.list(from, to)).filter((lesson) => lesson.seriesId === series.id),
+      conflicts: series.conflicts,
+    };
   },
   series: async (id: string): Promise<LiveSeries> => {
     const view = await request<{
@@ -305,8 +385,9 @@ export type LessonsErrorCode =
   | "unavailable";
 export function lessonsErrorCode(error: unknown): LessonsErrorCode {
   if (!(error instanceof ApiError)) return "unavailable";
-  if (["lesson_time_conflict", "lesson_conflict"].includes(error.code)) return "timeConflict";
-  if (error.code === "version_conflict") return "versionConflict";
+  if (["lesson_time_conflict", "series_time_conflict"].includes(error.code)) return "timeConflict";
+  if (["version_conflict", "lesson_conflict", "series_conflict"].includes(error.code))
+    return "versionConflict";
   if (error.code === "lesson_state_conflict") return "stateConflict";
   if (error.code === "validation_failed") return "validation";
   if (error.code === "resource_not_found") return "notFound";

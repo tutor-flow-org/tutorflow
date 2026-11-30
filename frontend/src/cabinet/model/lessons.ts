@@ -47,7 +47,12 @@ export function lessonsBetween(
 
 export function filterLessons(lessons: ScheduleLesson[], filters: LessonFilters): ScheduleLesson[] {
   return lessons.filter((lesson) => {
-    if (filters.studentId && lesson.studentId !== filters.studentId) return false;
+    if (
+      filters.studentId &&
+      lesson.studentId !== filters.studentId &&
+      !lesson.participantIds?.includes(filters.studentId)
+    )
+      return false;
     if (filters.type && lesson.type !== filters.type) return false;
     return true;
   });

@@ -32,7 +32,10 @@ export function WeekView({ data, lessons, date, onOpen, onCreate }: Props) {
   const dates = weekDates(date);
   const hours = gridHours(work);
   const nowOffset = nowOffsetHours(now, work);
-  const freeByDate = upcomingFreeWindows(data.lessons, dates, work, today, now);
+  const freeByDate =
+    data.showFreeWindows === false
+      ? []
+      : upcomingFreeWindows(data.lessons, dates, work, today, now);
 
   const createAt = (day: string, event: MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();

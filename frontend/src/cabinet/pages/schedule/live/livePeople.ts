@@ -15,7 +15,7 @@ export function livePeople(
   return {
     personOf: (lesson) => {
       const card = cards.get(lesson.studentId);
-      const name = card?.name ?? text.unknownStudent;
+      const name = lessons.get(lesson.id)?.group?.name ?? card?.name ?? text.unknownStudent;
       return {
         name,
         initials: initialsOf(name),

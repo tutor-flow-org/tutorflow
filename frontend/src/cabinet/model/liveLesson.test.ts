@@ -16,7 +16,7 @@ describe("liveDraftErrors", () => {
     expect(liveDraftErrors(draft, "2026-11-19", "12:00")).toEqual([]);
   });
 
-  it("ученик, тема, прошедшее время, длительность и число уроков серии", () => {
+  it("ученик, прошедшее время, длительность и число уроков серии; тема необязательна", () => {
     expect(
       liveDraftErrors(
         {
@@ -25,14 +25,14 @@ describe("liveDraftErrors", () => {
           title: " ",
           date: "2026-11-19",
           start: "11:00",
-          durationMin: 300,
+          durationMin: 481,
           repeat: true,
           count: 30,
         },
         "2026-11-19",
         "12:00",
       ),
-    ).toEqual(["student", "topic", "past", "duration", "count"]);
+    ).toEqual(["student", "past", "duration", "count"]);
   });
 });
 

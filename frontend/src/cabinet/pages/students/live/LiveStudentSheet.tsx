@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore } from "lucide-react";
+import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { studentsApi, studentsErrorCode, type TeacherCard } from "../../../api/students";
 import { cabinet } from "../../../content/cabinet.ru";
@@ -8,6 +8,9 @@ import { ScrollArea } from "@/shared/ui/kit/scroll-area";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/shared/ui/kit/sheet";
 import { CardForm } from "./CardForm";
 import { CardAvatar } from "./LiveStudentsTable";
+import { describeError } from "../../../../shared/api/client";
+import { ProfilesSection } from "./ProfilesSection";
+import { profilesApi } from "./profilesApi";
 import { ParentsSection } from "./ParentsSection";
 
 const text = cabinet.teacher.live;
@@ -17,11 +20,31 @@ type Props = {
   onClose: () => void;
   onCloseAutoFocus: (event: Event) => void;
   onChanged: (card: TeacherCard) => void;
+  onDeleted: (id: string) => void;
 };
 
-export function LiveStudentSheet({ card, onClose, onCloseAutoFocus, onChanged }: Props) {
+export function LiveStudentSheet({ card, onClose, onCloseAutoFocus, onChanged, onDeleted }: Props) {
   const { notify } = useNotifier();
   const [busy, setBusy] = useState(false);
+  const remove = async (target: TeacherCard) => {
+    if (
+      busy ||
+      !window.confirm(
+        "Удалить карточку окончательно? Учебные профили, приглашения, связи и членство в группах будут удалены. Аккаунт ученика останется.",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      await profilesApi.removeCard(target.id);
+      onDeleted(target.id);
+      notify("Карточка удалена");
+    } catch (error) {
+      notify(describeError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggleArchive = async (target: TeacherCard) => {
     if (busy) return;
@@ -40,7 +63,7 @@ export function LiveStudentSheet({ card, onClose, onCloseAutoFocus, onChanged }:
   };
 
   return (
-    <Sheet open={card !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={card !== null} onOpenChange={(open) => !open && !busy && onClose()}>
       <SheetContent
         className="w-full gap-0 p-0 sm:max-w-[600px]"
         onCloseAutoFocus={onCloseAutoFocus}
@@ -70,9 +93,14 @@ export function LiveStudentSheet({ card, onClose, onCloseAutoFocus, onChanged }:
                 card={card}
                 onSaved={onChanged}
               />
+              <ProfilesSection
+                key={`${card.id}:${card.status}`}
+                cardId={card.id}
+                archived={card.status === "archived"}
+              />
               <ParentsSection key={`${card.id}:${card.status}`} card={card} />
 
-              <span>
+              <div className="flex flex-wrap gap-2">
                 <Button
                   icon={card.status === "active" ? Archive : ArchiveRestore}
                   disabled={busy}
@@ -80,7 +108,10 @@ export function LiveStudentSheet({ card, onClose, onCloseAutoFocus, onChanged }:
                 >
                   {card.status === "active" ? text.sheet.archive : text.sheet.restore}
                 </Button>
-              </span>
+                <Button icon={Trash2} disabled={busy} onClick={() => void remove(card)}>
+                  Удалить карточку
+                </Button>
+              </div>
             </div>
           </ScrollArea>
         )}

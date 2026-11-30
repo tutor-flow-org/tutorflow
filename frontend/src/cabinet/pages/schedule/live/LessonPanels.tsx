@@ -8,18 +8,21 @@ import {
 import {
   lessonsApi,
   lessonsErrorCode,
+  lessonWarning,
   type LessonChange,
   type LessonContent,
   type LiveLesson,
-  type LiveSeries,
 } from "../../../api/lessons";
 import { cabinet } from "../../../content/cabinet.ru";
 import { lessonsText } from "../../../content/lessons.ru";
 import { formatLongDay } from "../../../model/dates";
+import { MIN_LIVE_DURATION, MAX_LIVE_DURATION } from "../../../model/liveLesson";
 import { zonedParts, zonedToUtc } from "../../../model/zoned";
 import { Button } from "../../../ui/Button";
 import { cx } from "../../../ui/cx";
 import { useNotifier } from "../../../ui/Notifications";
+import { describeError } from "../../../../shared/api/client";
+import { SeriesOperations } from "./SeriesOperations";
 
 const text = lessonsText;
 const errors = cabinet.teacher.schedule.live.errors;
@@ -70,11 +73,13 @@ export function RequestsList({
   items,
   timeZone,
   onDone,
+  lesson,
 }: {
   cabinet: CabinetRole;
   items: RescheduleRequest[];
   timeZone: string;
   onDone: () => void;
+  lesson: LiveLesson;
 }) {
   const { notify } = useNotifier();
   const [busy, setBusy] = useState(false);
@@ -84,26 +89,28 @@ export function RequestsList({
     setBusy(true);
     try {
       const result = await operation();
-      notify(text.requests.done[result.status] ?? text.requestStatus[result.status]);
+      notify(text.requestStatus[result.status]);
       onDone();
     } catch (error) {
-      notify(errors[lessonsErrorCode(error)]);
+      notify(describeError(error));
       onDone();
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Section title={text.requests.title}>
+    <Section title="Запросы участников">
       <ul className="m-0 grid list-none gap-2 p-0">
         {items.map((item) => (
           <li key={item.id} className="grid gap-1.5 rounded-xl border bg-card p-3">
             <b className="text-sm font-extrabold">
-              {text.roles[item.requesterRole]} · {text.requestStatus[item.status]}
+              {lesson.participants?.find((part) => part.card_id === item.cardId)?.name ??
+                "Участник"}{" "}
+              · {item.kind === "cancel" ? "Отмена" : "Перенос"} · {text.requestStatus[item.status]}
             </b>
             {item.occurrences.map((occurrence) => (
               <span key={occurrence.lessonId} className="text-sm font-semibold tabular-nums">
-                {whenLabel(occurrence.startsAt, timeZone)} →{" "}
+                {whenLabel(lesson.startsAt, timeZone)} →{" "}
                 {whenLabel(occurrence.proposedStartsAt, timeZone)}
               </span>
             ))}
@@ -119,7 +126,7 @@ export function RequestsList({
                         void run(() => lessonRequestsApi.resolve(role, item, "accept"))
                       }
                     >
-                      {text.requests.accept}
+                      {item.kind === "cancel" ? "Принять отмену" : text.requests.accept}
                     </Button>
                     <Button
                       disabled={busy}
@@ -263,31 +270,31 @@ export function LessonPanels({
   onPanelChange: setPanel,
 }: Props) {
   const { notify } = useNotifier();
-  const [series, setSeries] = useState<LiveSeries | null>(null);
   const [requests, setRequests] = useState<RescheduleRequest[]>([]);
-  const [notices, setNotices] = useState<AbsenceNotice[]>([]);
   const [history, setHistory] = useState<LessonChange[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
-  // «Сейчас» фиксируется при открытии карточки: от него зависят «будущие даты серии».
-  const [now] = useState(() => Date.now());
+  const [loadError, setLoadError] = useState("");
   const load = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let alive = true;
     void Promise.all([
-      lessonRequestsApi.requests("teacher", lesson.id).catch(() => []),
-      lessonRequestsApi.notices("teacher", lesson.id).catch(() => []),
-      lessonsApi.history(lesson.id).catch(() => []),
-      lesson.seriesId
-        ? lessonsApi.series(lesson.seriesId).catch(() => null)
-        : Promise.resolve(null),
-    ]).then(([nextRequests, nextNotices, nextHistory, nextSeries]) => {
-      if (!alive) return;
-      setRequests(nextRequests);
-      setNotices(nextNotices);
-      setHistory(nextHistory);
-      setSeries(nextSeries);
-    });
+      lessonRequestsApi.requests("teacher", lesson.id),
+      lessonsApi.history(lesson.id),
+    ]).then(
+      ([nextRequests, nextHistory]) => {
+        if (!alive) return;
+        setRequests(nextRequests);
+        setHistory(nextHistory);
+        setLoadError("");
+      },
+      (error) => {
+        if (!alive) return;
+        setRequests([]);
+        setHistory([]);
+        setLoadError(describeError(error));
+      },
+    );
     return () => {
       alive = false;
     };
@@ -295,19 +302,15 @@ export function LessonPanels({
 
   const fail = (error: unknown) => {
     const code = lessonsErrorCode(error);
-    notify(errors[code]);
+    notify(describeError(error));
     if (code === "versionConflict" || code === "stateConflict" || code === "precondition")
       onReload();
   };
 
-  const futureSeries =
-    series?.lessons.filter(
-      (item) => item.status === "scheduled" && Date.parse(item.startsAt) > now,
-    ) ?? [];
   const actions: { id: Exclude<Panel, null>; label: string; show: boolean }[] = [
     { id: "move", label: text.move.open, show: upcoming && lesson.status === "scheduled" },
     { id: "edit", label: text.edit.open, show: true },
-    { id: "series", label: text.seriesCancel.open, show: futureSeries.length > 0 },
+    { id: "series", label: "Управление серией", show: Boolean(lesson.seriesId) },
     { id: "delete", label: text.remove.open, show: true },
   ];
 
@@ -344,8 +347,10 @@ export function LessonPanels({
           key={lesson.version}
           lesson={lesson}
           timeZone={timeZone}
-          onSent={() => {
-            notify(text.move.sent);
+          onSent={(changed) => {
+            notify(lessonWarning(changed) ?? "Новое время сохранено.");
+            onChanged(changed);
+            onReload();
             setPanel(null);
             void load();
           }}
@@ -365,21 +370,16 @@ export function LessonPanels({
           onError={fail}
         />
       )}
-      {panel === "series" && series && (
-        <SeriesCancelPanel
-          lesson={lesson}
-          series={series}
-          future={futureSeries}
-          now={now}
-          timeZone={timeZone}
-          onDone={() => {
-            notify(text.seriesCancel.done);
-            setPanel(null);
-            onReload();
-            void lessonsApi.get(lesson.id).then(onChanged, () => undefined);
-          }}
-          onError={fail}
-        />
+      {panel === "series" && lesson.seriesId && (
+        <div className="px-4 pt-4">
+          <SeriesOperations
+            seriesId={lesson.seriesId}
+            timeZone={timeZone}
+            onDone={() => {
+              onReload();
+            }}
+          />
+        </div>
       )}
       {panel === "delete" && (
         <div className="grid gap-3 px-4 pt-4">
@@ -400,24 +400,33 @@ export function LessonPanels({
         </div>
       )}
 
-      <RequestsList
-        cabinet="teacher"
-        items={requests}
-        timeZone={timeZone}
-        onDone={() => {
-          void load();
-          onReload();
-        }}
-      />
-      <NoticesList cabinet="teacher" items={notices} onDone={() => void load()} />
-      <HistoryList
-        items={history.map((item) => ({
-          event: item.event,
-          occurredAt: item.occurredAt,
-          detail: changeDetail(item, timeZone),
-        }))}
-        timeZone={timeZone}
-      />
+      {loadError ? (
+        <Section title="История и запросы">
+          <p role="alert">{loadError}</p>
+          <Button onClick={load}>Повторить загрузку</Button>
+        </Section>
+      ) : (
+        <>
+          <RequestsList
+            cabinet="teacher"
+            items={requests}
+            lesson={lesson}
+            timeZone={timeZone}
+            onDone={() => {
+              void load();
+              onReload();
+            }}
+          />
+          <HistoryList
+            items={history.map((item) => ({
+              event: item.event,
+              occurredAt: item.occurredAt,
+              detail: changeDetail(item, timeZone),
+            }))}
+            timeZone={timeZone}
+          />
+        </>
+      )}
     </>
   );
 }
@@ -430,7 +439,7 @@ function MovePanel({
 }: {
   lesson: LiveLesson;
   timeZone: string;
-  onSent: () => void;
+  onSent: (changed: LiveLesson) => void;
   onError: (error: unknown) => void;
 }) {
   const start = zonedParts(lesson.startsAt, timeZone);
@@ -438,13 +447,18 @@ function MovePanel({
   const [time, setTime] = useState(start.time);
   const [duration, setDuration] = useState(lesson.durationMinutes);
   const [busy, setBusy] = useState(false);
+  const validDuration =
+    Number.isInteger(duration) && duration >= MIN_LIVE_DURATION && duration <= MAX_LIVE_DURATION;
 
   const send = async () => {
-    if (busy || !date || !time || duration < 1) return;
+    if (busy || !date || !time || !validDuration) return;
     setBusy(true);
     try {
-      await lessonsApi.reschedule(lesson, zonedToUtc(date, time, timeZone), duration);
-      onSent();
+      const start = zonedToUtc(date, time, timeZone);
+      const local = zonedParts(start, timeZone);
+      if (local.date !== date || local.time !== time)
+        throw new Error("Такого местного времени нет.");
+      onSent(await lessonsApi.reschedule(lesson, start, duration));
     } catch (error) {
       onError(error);
     } finally {
@@ -477,9 +491,9 @@ function MovePanel({
         <Field label={text.move.duration}>
           <input
             type="number"
-            min={15}
-            max={480}
-            step={5}
+            min={MIN_LIVE_DURATION}
+            max={MAX_LIVE_DURATION}
+            step={1}
             className={cx(fieldClass, "w-24")}
             value={duration}
             onChange={(event) => setDuration(Number(event.target.value))}
@@ -488,7 +502,7 @@ function MovePanel({
       </div>
       <Button
         variant="primary"
-        disabled={busy || !date || !time || duration < 1}
+        disabled={busy || !date || !time || !validDuration}
         onClick={() => void send()}
       >
         Сохранить новое время
@@ -568,92 +582,6 @@ function EditPanel({
         onClick={() => void save()}
       >
         {text.edit.save}
-      </Button>
-    </div>
-  );
-}
-
-function SeriesCancelPanel({
-  lesson,
-  series,
-  future,
-  now,
-  timeZone,
-  onDone,
-  onError,
-}: {
-  lesson: LiveLesson;
-  series: LiveSeries;
-  future: LiveLesson[];
-  now: number;
-  timeZone: string;
-  onDone: () => void;
-  onError: (error: unknown) => void;
-}) {
-  const upcoming = lesson.status === "scheduled" && Date.parse(lesson.startsAt) > now;
-  const [scope, setScope] = useState<"all_future" | "following">("all_future");
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const dates =
-    scope === "following"
-      ? future.filter((item) => (item.seriesPosition ?? 0) >= (lesson.seriesPosition ?? 0))
-      : future;
-
-  const confirm = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await lessonsApi.cancelSeries(
-        series,
-        scope,
-        scope === "following" ? lesson.id : null,
-        reason,
-      );
-      onDone();
-    } catch (error) {
-      onError(error);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="grid gap-3 px-4 pt-4">
-      <Field label={text.seriesCancel.scope}>
-        <select
-          className={fieldClass}
-          value={scope}
-          onChange={(event) => setScope(event.target.value as "all_future" | "following")}
-        >
-          <option value="all_future">{text.seriesCancel.allFuture}</option>
-          {upcoming && <option value="following">{text.seriesCancel.following}</option>}
-        </select>
-      </Field>
-      <div className="grid gap-1 rounded-xl border bg-card p-3">
-        <b className="text-sm font-extrabold">
-          {text.seriesCancel.dates} · {text.seriesCancel.count(dates.length)}
-        </b>
-        <ul className="m-0 grid max-h-40 list-none gap-0.5 overflow-y-auto p-0 text-sm tabular-nums">
-          {dates.map((item) => (
-            <li key={item.id}>{whenLabel(item.startsAt, timeZone)}</li>
-          ))}
-        </ul>
-      </div>
-      <Field label={text.move.reason} hint={text.move.reasonHint}>
-        <textarea
-          rows={2}
-          maxLength={500}
-          className={cx(fieldClass, "resize-y")}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </Field>
-      <Button
-        variant="primary"
-        disabled={busy || dates.length === 0}
-        onClick={() => void confirm()}
-      >
-        {text.seriesCancel.confirm}
       </Button>
     </div>
   );

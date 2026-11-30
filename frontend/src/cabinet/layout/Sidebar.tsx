@@ -36,29 +36,31 @@ export function Sidebar({ role, pathname, open, onClose }: Props) {
       aria-label={cabinet.shell.menuLabel}
     >
       <nav className={styles.nav} aria-label={cabinet.shell.menuLabel}>
-        {cabinet.nav[role].map((item) => (
-          <CabinetLink
-            key={item.path}
-            href={item.path}
-            aria-current={isActive(pathname, item.path, item.matchPrefix) ? "page" : undefined}
-            onClick={onClose}
-          >
-            {item.icon in mainIcons ? (
-              (() => {
-                const Icon = mainIcons[item.icon as keyof typeof mainIcons];
-                return <Icon size={20} aria-hidden="true" />;
-              })()
-            ) : (
-              <NavIcon name={item.icon} />
-            )}
-            {item.label}
-            {env.demo && (item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
-              <span className={styles.count}>
-                {item.path === teacherRoutes.review ? waiting : item.badge}
-              </span>
-            )}
-          </CabinetLink>
-        ))}
+        {cabinet.nav[role]
+          .filter((item) => !env.demo || item.path !== teacherRoutes.groups)
+          .map((item) => (
+            <CabinetLink
+              key={item.path}
+              href={item.path}
+              aria-current={isActive(pathname, item.path, item.matchPrefix) ? "page" : undefined}
+              onClick={onClose}
+            >
+              {item.icon in mainIcons ? (
+                (() => {
+                  const Icon = mainIcons[item.icon as keyof typeof mainIcons];
+                  return <Icon size={20} aria-hidden="true" />;
+                })()
+              ) : (
+                <NavIcon name={item.icon} />
+              )}
+              {item.label}
+              {env.demo && (item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
+                <span className={styles.count}>
+                  {item.path === teacherRoutes.review ? waiting : item.badge}
+                </span>
+              )}
+            </CabinetLink>
+          ))}
       </nav>
 
       {env.demo && (

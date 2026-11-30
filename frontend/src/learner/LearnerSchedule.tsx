@@ -1,7 +1,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ownPath, type CabinetCard, type CabinetRole } from "../cabinet/api/students";
-import { requestAll } from "../shared/api/client";
+import { type CabinetCard, type CabinetRole } from "../cabinet/api/students";
+import {
+  participantSchedule,
+  type OwnLesson,
+  type LessonState,
+} from "../cabinet/api/participantSchedule";
+import { LessonActions } from "./schedule/LessonActions";
+import { AvailabilityPanel } from "./schedule/AvailabilityPanel";
 import { lessonsText } from "../cabinet/content/lessons.ru";
 import { addDays, formatLongDay } from "../cabinet/model/dates";
 import { nowIn, zonedParts, zonedToUtc } from "../cabinet/model/zoned";
@@ -9,23 +15,11 @@ import { Button } from "../cabinet/ui/Button";
 import { learner } from "./learner.ru";
 
 const text = lessonsText;
-type OwnLesson = {
-  id: string;
-  card_id: string;
-  starts_at: string;
-  duration_minutes: number;
-  title: string | null;
-  subject: string | null;
-  outcome: "held" | "not_held" | "unrecorded";
-  cancelled: boolean;
-  participation_cancelled: boolean;
-};
-
 export function mondayOf(date: string): string {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
   return addDays(date, day === 0 ? -6 : 1 - day);
 }
-export function familyState(lesson: OwnLesson, nowMs: number): string {
+export function familyState(lesson: LessonState, nowMs: number): string {
   if (lesson.cancelled || lesson.participation_cancelled) return text.outcome.cancelled;
   if (lesson.outcome === "held") return text.outcome.completed;
   if (lesson.outcome === "not_held") return learner.schedule.notHeld;
@@ -40,9 +34,7 @@ export async function listOwnLessons(
   to: string,
 ) {
   const pages = await Promise.all(
-    cardIds.map((id) =>
-      requestAll<OwnLesson>(`${ownPath(role)}/${encodeURIComponent(id)}/lessons`, { from, to }),
-    ),
+    cardIds.map((id) => participantSchedule.lessons(role, id, from, to)),
   );
   return pages.flat().sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 }
@@ -62,12 +54,26 @@ export function LearnerSchedule({
   const [week, setWeek] = useState(() => mondayOf(today));
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void participantSchedule.account().then(
+      (account) => {
+        if (active) setAccountId(account.id);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [role]);
   const ids = JSON.stringify(cards.map((card) => card.id));
   const names = new Map(cards.map((card) => [card.id, card.name]));
   useEffect(() => {
     let active = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoad({ kind: "loading" });
+    setLoad((current) => (current.kind === "ready" && refresh > 0 ? current : { kind: "loading" }));
     void listOwnLessons(
       role,
       JSON.parse(ids) as string[],
@@ -80,7 +86,7 @@ export function LearnerSchedule({
     return () => {
       active = false;
     };
-  }, [role, ids, week, timezone, attempt]);
+  }, [role, ids, week, timezone, attempt, refresh]);
 
   return (
     <section className="grid gap-3" aria-label={text.family.title}>
@@ -89,11 +95,30 @@ export function LearnerSchedule({
           {text.family.title}
         </h2>
         <div className="flex items-center gap-1">
-          <Button aria-label={text.family.prev} onClick={() => setWeek(addDays(week, -7))}>
+          <Button
+            aria-label={text.family.prev}
+            onClick={() => {
+              setRefresh(0);
+              setWeek(addDays(week, -7));
+            }}
+          >
             <ChevronLeft size={16} aria-hidden="true" />
           </Button>
-          <Button onClick={() => setWeek(mondayOf(today))}>{text.family.current}</Button>
-          <Button aria-label={text.family.next} onClick={() => setWeek(addDays(week, 7))}>
+          <Button
+            onClick={() => {
+              setRefresh(0);
+              setWeek(mondayOf(today));
+            }}
+          >
+            {text.family.current}
+          </Button>
+          <Button
+            aria-label={text.family.next}
+            onClick={() => {
+              setRefresh(0);
+              setWeek(addDays(week, 7));
+            }}
+          >
             <ChevronRight size={16} aria-hidden="true" />
           </Button>
         </div>
@@ -131,11 +156,34 @@ export function LearnerSchedule({
                   <span className="text-sm text-muted-foreground">
                     {familyState(lesson, nowMs)}
                   </span>
+                  <LessonActions
+                    role={role}
+                    lesson={lesson}
+                    zone={timezone}
+                    accountId={accountId}
+                    onChanged={() => setRefresh((n) => n + 1)}
+                  />
                 </li>
               );
             })}
           </ol>
         ))}
+      {cards.map((card) => (
+        <div
+          key={`${role}:${card.id}:${week}`}
+          className="grid gap-2 rounded-2xl border bg-card p-4"
+        >
+          <b>{card.name}</b>
+          <AvailabilityPanel
+            role={role}
+            cardId={card.id}
+            zone={timezone}
+            from={zonedToUtc(week, "00:00", timezone)}
+            to={zonedToUtc(addDays(week, 7), "00:00", timezone)}
+            onChanged={() => setRefresh((n) => n + 1)}
+          />
+        </div>
+      ))}
     </section>
   );
 }
