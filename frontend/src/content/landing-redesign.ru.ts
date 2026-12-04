@@ -1,6 +1,9 @@
 import { siteConfig } from "../config/site";
 import { teacherRoutes } from "../config/routes";
-const { brand, proPriceRub, trialDays, freeStudentsLimit } = siteConfig;
+const { brand, startPriceRub, proPriceRub, annualDiscountPercent, trialDays, freeStudentsLimit } =
+  siteConfig;
+const annualStartPriceRub = Math.round(startPriceRub * (1 - annualDiscountPercent / 100));
+const annualProPriceRub = Math.round(proPriceRub * (1 - annualDiscountPercent / 100));
 export const landingRedesign = {
   skip: "Перейти к содержимому",
   navLabel: "Разделы сайта",
@@ -31,7 +34,8 @@ export const landingRedesign = {
     lines: ["Больше", "возможностей", "для ваших уроков."],
     cta: "Начать бесплатно",
     demo: "Посмотреть демо",
-    mascotAlt: "Фенек TutorFlow с большими ушами в салатовых наушниках за сиреневым ноутбуком",
+    mascotAlt:
+      "Фенек TutorFlow в синих наушниках за ноутбуком, рядом книги и стаканчик с карандашами",
   },
   featureLabel: "Возможности TutorFlow",
   openDetails: "Подробнее",
@@ -105,7 +109,11 @@ export const landingRedesign = {
     href: teacherRoutes.tasksCreate,
   },
   pricing: {
-    title: "Простые тарифы",
+    title: "Тарифы",
+    billingLabel: "Период тарифа",
+    monthly: "Ежемесячно",
+    yearly: "Ежегодно",
+    annualDiscount: `-${annualDiscountPercent}%`,
     details: "Подробнее о тарифе",
     label: (name: string) => `Подробнее о тарифе «${name}»`,
     availability:
@@ -114,22 +122,31 @@ export const landingRedesign = {
       {
         id: "start",
         name: "Старт",
-        price: "0 ₽",
-        period: null,
-        note: "Навсегда",
+        price: `${startPriceRub} ₽`,
+        annualPrice: `${annualStartPriceRub} ₽`,
+        annualNote: `${annualStartPriceRub} ₽/мес при оплате за год`,
+        period: "/ мес",
+        note: null,
         badge: null,
-        cta: "Начать бесплатно",
+        cta: "Создать кабинет",
         description: "Для первых учеников и знакомства с кабинетом.",
         points: [
           `До ${freeStudentsLimit} учеников`,
           "Карточки учеников и приглашения",
           "Расписание разовых и регулярных уроков",
         ],
+        previewPoints: [
+          `До ${freeStudentsLimit} учеников`,
+          "Расписание и уроки",
+          "Базовые задания",
+        ],
       },
       {
         id: "pro",
         name: "Про",
         price: `${proPriceRub} ₽`,
+        annualPrice: `${annualProPriceRub} ₽`,
+        annualNote: `${annualProPriceRub} ₽/мес при оплате за год`,
         period: "/ мес",
         note: null,
         badge: `${trialDays} дней бесплатно`,
@@ -139,6 +156,12 @@ export const landingRedesign = {
           "Без лимита учеников — в плане тарифа",
           `${trialDays} дней знакомства без банковской карты`,
           "ИИ, задания и финансовые сценарии можно изучить в демо",
+        ],
+        previewPoints: [
+          "Безлимит учеников",
+          "Проверка заданий",
+          "Оплаты и финансы",
+          `ИИ-помощник ${brand}`,
         ],
       },
     ],
@@ -158,7 +181,13 @@ export const landingRedesign = {
     imageAlt: "Главная TutorFlow с ближайшим уроком, сводкой дня и планом недели",
   },
   reviews: {
+    eyebrow: "ОТЗЫВЫ",
     title: "Отзывы репетиторов",
+    lead: "Реальные впечатления преподавателей, которые уже работают с нашей платформой",
+    sampleLead: "Примеры впечатлений преподавателей о работе с платформой",
+    favorite: "Любимый функционал",
+    position: (index: number, total: number) => `Отзыв ${index} из ${total}`,
+    show: (name: string) => `Показать отзыв: ${name}`,
     sample: "Примеры оформления, не реальные отзывы",
     emptyTitle: "Собираем первые истории",
     emptyText: "Здесь появятся реальные отзывы репетиторов об их опыте работы с TutorFlow.",
@@ -184,7 +213,7 @@ export const landingRedesign = {
         items: [
           {
             q: "Сколько стоит TutorFlow?",
-            a: `Старт рассчитан на ${freeStudentsLimit} учеников и стоит 0 ₽. Цена Про в текущем плане — ${proPriceRub} ₽ в месяц с пробным периодом ${trialDays} дней. Оплата подписки на сайте пока не подключена.`,
+            a: `Старт рассчитан на ${freeStudentsLimit} учеников и стоит ${startPriceRub} ₽ в месяц. Про — ${proPriceRub} ₽ в месяц с пробным периодом ${trialDays} дней. При оплате за год скидка ${annualDiscountPercent}%: Старт — ${annualStartPriceRub} ₽/мес, Про — ${annualProPriceRub} ₽/мес. Оплата подписки на сайте пока не подключена.`,
           },
           {
             q: "Как добавить ученика?",

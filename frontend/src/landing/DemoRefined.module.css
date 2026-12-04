@@ -1,0 +1,273 @@
+/* Стили относятся только к секции знакомства с кабинетом. */
+section.section {
+  --demo-ink: var(--landing-ink);
+  --demo-muted: #526580;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  align-items: center;
+  width: min(1240px, calc(100vw - 80px));
+  gap: clamp(24px, 3.8vw, 48px);
+  margin: calc(44px + var(--landing-section-extra))
+    calc((100% - min(1240px, calc(100vw - 80px))) / 2) 0;
+  padding-block: 32px 16px;
+  color: var(--demo-ink);
+}
+.section::before {
+  position: absolute;
+  z-index: -2;
+  content: "";
+  inset: -24px auto -20px 50%;
+  width: 100vw;
+  background:
+    url("/landing/assets/demo-refined/waves.svg") center / 100% 100% no-repeat,
+    radial-gradient(ellipse at 5% 48%, rgb(183 230 255 / 48%), transparent 48%),
+    radial-gradient(ellipse at 98% 20%, rgb(172 230 255 / 45%), transparent 50%);
+  mask-image: linear-gradient(transparent, #000 12%, #000 80%, transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.section .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0;
+}
+.copy .badge {
+  display: inline-flex;
+  margin-bottom: 22px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #075cbd;
+  background: #d7e8fc;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.copy h2 {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.underline {
+  display: block;
+  width: clamp(100px, 48%, 200px);
+  height: auto;
+  margin: 8px 0 18px;
+  pointer-events: none;
+}
+.copy > p {
+  max-width: 470px;
+  margin: 0 0 26px;
+  color: var(--demo-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.55;
+}
+.section .copy .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  max-width: 100%;
+  gap: 20px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #05aeea, #0066f2);
+  box-shadow: 0 8px 20px rgb(0 122 238 / 15%);
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+.section .copy .cta:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #009fdf, #005be2);
+  box-shadow: 0 12px 24px rgb(0 122 238 / 20%);
+}
+.section .copy .cta:focus-visible {
+  outline: 3px solid #085fc7;
+  outline-offset: 4px;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: [edge-start] 3% [screen-start] 24% [tile-end] 43% [books-start] 27% [screen-end] 3% [edge-end];
+  align-items: start;
+  min-width: 0;
+  padding-block: 24px clamp(28px, 7vw, 64px);
+}
+.orbit {
+  position: absolute;
+  z-index: -2;
+  top: 8%;
+  left: -10%;
+  width: 122%;
+  height: 88%;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+.scene .screen {
+  position: relative;
+  grid-column: screen-start / screen-end;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+  padding: 5px;
+  border: 2px solid #fff;
+  border-radius: clamp(14px, 2vw, 28px);
+  background: #fff;
+  box-shadow: 0 20px 40px rgb(51 139 204 / 18%);
+  transform: perspective(1400px) rotateY(-5deg) rotateX(1deg) skewX(-4deg);
+  transform-origin: center;
+}
+.screen::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  inset: -18px -22px 12px 16px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #b7e7fc, #9ed4fc);
+  transform: rotate(-2.2deg);
+  pointer-events: none;
+}
+.screen::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  inset: -2px;
+  border-radius: inherit;
+  background: #fff;
+  pointer-events: none;
+}
+.screen > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.25;
+  object-fit: cover;
+  object-position: top;
+  border-radius: max(8px, calc(clamp(14px, 2vw, 28px) - 6px));
+}
+/* Декор опирается на нижние углы рамки; отступ сцены сохраняет место для теней. */
+.tile,
+.books {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  align-self: end;
+  width: 100%;
+  height: auto;
+  transform: translateY(28%);
+  filter: drop-shadow(0 7px 8px rgb(52 123 179 / 16%));
+  pointer-events: none;
+}
+.tile {
+  grid-column: edge-start / tile-end;
+  transform: translate(-12%, 25%);
+  /* Убираем следы маски в пустом поле вокруг целой плитки и её тени. */
+  clip-path: polygon(
+    15% 6%,
+    69% 4.5%,
+    77% 12%,
+    95% 67%,
+    94% 89%,
+    100% 100%,
+    18% 100%,
+    21% 84%,
+    7% 33%,
+    6.5% 24%,
+    8% 17%
+  );
+}
+.books {
+  grid-column: books-start / edge-end;
+  transform: translate(12%, 28%);
+}
+.rays {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(8%, 60px);
+  height: auto;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  section.section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 24px 12px;
+  }
+  .section .copy {
+    max-width: 560px;
+  }
+  .copy h2 {
+    font-size: clamp(30px, 6vw, 40px);
+  }
+  .copy .badge {
+    margin-bottom: 18px;
+  }
+  .scene .screen {
+    transform: skewX(-2deg) rotate(0.3deg);
+  }
+  .screen::before {
+    inset: -10px -12px 8px 10px;
+  }
+  .tile {
+    transform: translateY(25%);
+  }
+  .books {
+    transform: translateY(28%);
+  }
+  .orbit {
+    left: -4%;
+    width: 108%;
+  }
+}
+@media (max-width: 768px) {
+  section.section {
+    width: calc(100vw - 40px);
+    margin-inline: calc((100% - (100vw - 40px)) / 2);
+  }
+}
+@media (max-width: 420px) {
+  section.section {
+    margin-top: calc(36px + var(--landing-section-extra));
+  }
+  .section .copy .cta {
+    min-height: 48px;
+    gap: 16px;
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+  .scene {
+    padding-block: 14px 32px;
+  }
+  .scene .screen {
+    padding: 4px;
+    border-width: 2px;
+  }
+  .screen::before {
+    inset: -6px -6px 6px 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section .copy .cta {
+    transition: none;
+  }
+  .section .copy .cta:hover {
+    transform: none;
+  }
+}
