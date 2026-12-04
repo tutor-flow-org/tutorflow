@@ -7,7 +7,11 @@ type Props = { label: string; items: Item[]; selectedId: string; onSelect?: (id:
 
 export function Tabs({ label, items, selectedId, onSelect }: Props) {
   return (
-    <KitTabs value={selectedId} onValueChange={onSelect}>
+    <KitTabs
+      value={selectedId}
+      onValueChange={onSelect}
+      activationMode={items.some((item) => item.href) ? "manual" : "automatic"}
+    >
       <TabsList
         aria-label={label}
         className={items.some((item) => item.count !== undefined) ? styles.statuses : undefined}

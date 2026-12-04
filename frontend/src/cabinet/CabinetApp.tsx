@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { env } from "../config/env";
 import { teacherRoutes, studentRoutes } from "../config/routes";
 import { CabinetShell } from "./layout/CabinetShell";
@@ -24,6 +24,11 @@ import { TrainerPage } from "./pages/TrainerPage";
 import { LiveSettingsPage } from "./pages/settings/LiveSettingsPage";
 import { SessionGate } from "./session/SessionGate";
 import { SoonPage } from "./session/SoonPage";
+import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
+import { isCabinetUiPreview } from "../shared/cabinet/preview";
+import { StatusPanel } from "./ui/StatusPanel";
+
+const CabinetUiPreview = lazy(() => import("../shared/cabinet/CabinetUiPreview"));
 
 // Разделы без маршрутов API: в демо-сборке — тестовые данные, в рабочей — «скоро» (INF-7.2, ADR интерфейса).
 const demoOnly = (screen: ReactNode, section: "finance" | "tasks" | "review" | "student") => () =>
@@ -54,7 +59,7 @@ const screens: Record<string, () => ReactNode> = {
 };
 
 export function isCabinetPath(pathname: string) {
-  return pathname in screens;
+  return pathname in screens || isCabinetUiPreview(pathname, env.demo);
 }
 
 export function CabinetApp({ pathname }: { pathname: string }) {
@@ -68,8 +73,16 @@ export function CabinetApp({ pathname }: { pathname: string }) {
 
   const screen = screens[pathname];
   return (
-    <SessionGate>
-      <CabinetShell pathname={pathname}>{screen?.()}</CabinetShell>
-    </SessionGate>
+    <CabinetSurface>
+      <SessionGate>
+        {isCabinetUiPreview(pathname, env.demo) ? (
+          <Suspense fallback={<StatusPanel tone="loading" title="Загружаем примеры…" />}>
+            <CabinetUiPreview />
+          </Suspense>
+        ) : (
+          <CabinetShell pathname={pathname}>{screen?.()}</CabinetShell>
+        )}
+      </SessionGate>
+    </CabinetSurface>
   );
 }

@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react";
+import type { Cabinets } from "../../features/auth/api";
 
 export type CabinetSession = {
   /** Демо-сборка: тестовые данные, без сервера (VITE_DEMO=1). */
   demo: boolean;
   displayName: string;
   timezone: string;
+  cabinets?: Cabinets;
   logout: () => void;
   updateProfile?: (profile: { displayName: string; timezone: string }) => void;
 };

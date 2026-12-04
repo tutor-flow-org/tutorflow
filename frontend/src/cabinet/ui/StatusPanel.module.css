@@ -1,0 +1,64 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(24px, 4vw, 44px) 20px;
+  border: 1px dashed var(--cab-line);
+  border-radius: 22px;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  text-align: center;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  background: var(--cab-blue-soft);
+  color: var(--color-blue);
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.text {
+  max-width: 440px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.action {
+  margin-top: 6px;
+}
+.panel[data-tone="error"] .icon {
+  background: #fff0f2;
+  color: var(--color-error);
+}
+.panel[data-tone="success"] .icon {
+  background: #e5f5ec;
+  color: var(--color-positive);
+}
+.panel[data-tone="loading"] .icon svg,
+.spinner {
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-tone="loading"] .icon svg,
+  .spinner {
+    animation: none;
+  }
+}

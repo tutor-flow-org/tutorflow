@@ -1,0 +1,258 @@
+.scope,
+:global(body):has(.scope) {
+  --color-ink: #0f1c67;
+  --color-muted: #52658a;
+  --color-blue: #0868cf;
+  --color-blue-hover: #0058b8;
+  --color-lime: #daf05b;
+  --color-lime-shadow: #b6cf42;
+  --color-mist: #edf4fc;
+  --color-line: #d3e2f2;
+  --color-error: #b62d45;
+  --color-positive: #176743;
+  --cab-bg: #f0f7fd;
+  --cab-line: #d3e2f2;
+  --cab-blue-soft: #e5f2fc;
+  --cab-lime-soft: #f2f8d8;
+  --main-bg: #f7fbff;
+  --main-wave: #e7f2fc;
+  --main-line: #d3e2f2;
+  --main-muted: #52658a;
+  --main-highlight: #e5f2fc;
+  --focus-ring: #0868cf;
+  --background: var(--cab-bg);
+  --foreground: var(--color-ink);
+  --card: #fff;
+  --card-foreground: var(--color-ink);
+  --popover: #fff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-blue);
+  --primary-foreground: #fff;
+  --secondary: var(--color-mist);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-mist);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--cab-blue-soft);
+  --accent-foreground: var(--color-blue);
+  --destructive: var(--color-error);
+  --border: var(--cab-line);
+  --input: var(--cab-line);
+  --ring: var(--color-blue);
+}
+
+:global(html):has(.scope),
+:global(body):has(.scope) {
+  background: #f0f7fd;
+}
+
+.scope {
+  min-height: 100dvh;
+  color: var(--color-ink);
+  background: var(--cab-bg);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+.scope :where(p, label, legend) {
+  overflow-wrap: anywhere;
+}
+
+.scope :where(h1, h2),
+:global(body):has(.scope) :global([data-slot="dialog-title"]),
+:global(body):has(.scope) :global([data-slot="sheet-title"]) {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.scope :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+:global(body):has(.scope) :global([data-slot]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.scope :where(p[role="alert"]):not([data-tone]) {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff0f2;
+  color: var(--color-error);
+}
+
+/* Порталы Radix находятся под body и наследуют те же цветовые роли. */
+.scope :global([data-slot="button"]),
+:global(body):has(.scope) :global([data-slot="dialog-content"] [data-slot="button"]),
+:global(body):has(.scope) :global([data-slot="sheet-content"] [data-slot="button"]) {
+  min-height: 44px;
+  height: auto;
+  border-radius: 14px;
+  padding-block: 9px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.scope :global([data-slot="button"][data-variant="default"]),
+:global(body):has(.scope)
+  :global([data-slot="dialog-content"] [data-slot="button"][data-variant="default"]) {
+  box-shadow: 0 5px 12px rgb(8 104 207 / 12%);
+}
+
+.scope :where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.scope :where(button[aria-busy="true"]) {
+  cursor: progress;
+}
+
+.scope
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(
+        [type="file"]
+      ),
+    select,
+    textarea
+  ),
+:global(body):has(.scope)
+  :global([data-slot="dialog-content"])
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(
+        [type="file"]
+      ),
+    select,
+    textarea
+  ),
+:global(body):has(.scope)
+  :global([data-slot="sheet-content"])
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not(
+        [type="file"]
+      ),
+    select,
+    textarea
+  ) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--cab-line);
+  border-radius: 12px;
+  color: var(--color-ink);
+  background: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.scope :where(input, textarea)::placeholder {
+  color: var(--color-muted);
+  opacity: 0.85;
+}
+
+.scope :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--color-blue);
+}
+
+.scope :where(input, select, textarea)[aria-invalid="true"],
+:global(body):has(.scope)
+  :global([data-slot="dialog-content"])
+  :where(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+.scope :where(textarea) {
+  resize: vertical;
+}
+
+.scope :global([data-slot="card"]) {
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgb(15 28 103 / 4%);
+}
+
+:global(body):has(.scope) :global([data-slot="dialog-content"]) {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-color: var(--cab-line);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  box-shadow: 0 24px 64px rgb(15 28 103 / 18%);
+}
+
+:global(body):has(.scope) :global([data-slot="dialog-overlay"]),
+:global(body):has(.scope) :global([data-slot="sheet-overlay"]) {
+  background: rgb(15 28 67 / 42%);
+}
+
+:global(body):has(.scope) :global([data-slot="dialog-content"] > [data-slot="dialog-close"]) {
+  width: 44px;
+  height: 44px;
+}
+:global(body):has(.scope) :global([data-slot="dialog-title"]) {
+  padding-right: 44px;
+}
+:global(body):has(.scope) :global([data-slot="dialog-description"]) {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.scope :global([data-slot="table-container"]) {
+  border: 1px solid var(--cab-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.scope :global([data-slot="table-head"]) {
+  height: 46px;
+  color: var(--color-muted);
+  background: #f3f8fe;
+  font-weight: 750;
+}
+
+.scope :global([data-slot="table-cell"]) {
+  padding: 13px 12px;
+}
+.scope :global([data-slot="tabs-list"]) {
+  border-radius: 16px;
+}
+.scope :global([data-slot="tabs-trigger"]) {
+  min-height: 44px;
+  height: auto;
+  padding-block: 9px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope *,
+  :global(body):has(.scope) :global([data-slot]) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cab-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.switcher:hover,
+.switcher[data-state="open"] {
+  background: var(--cab-blue-soft);
+  color: var(--color-ink);
+}
+.switcher:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}
