@@ -1,0 +1,9 @@
+/* Загружается до React и основных стилей; цвет совпадает с фоном лендинга. */
+:root {
+  --landing-canvas: #eff7fd;
+}
+
+html:not(:has(#root > *)),
+body:not(:has(#root > *)) {
+  background: var(--landing-canvas);
+}
