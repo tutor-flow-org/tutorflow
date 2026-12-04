@@ -1,0 +1,292 @@
+/* Оболочка и затемнение ограничены вариантом finance. */
+:global([data-slot="dialog-overlay"]):has(+ .modal) {
+  background: rgb(16 26 45 / 53%);
+  backdrop-filter: blur(2px);
+}
+
+.modal:global([data-slot="dialog-content"]) {
+  --finance-ink: var(--landing-ink);
+  --finance-muted: #536588;
+  --finance-blue: #087ef4;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(690px, calc(100vw - 32px));
+  max-width: 690px;
+  max-height: calc(100dvh - 32px);
+  gap: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 24px 28px 28px;
+  border: 1px solid #e1f2fe;
+  border-radius: 26px;
+  color: var(--finance-ink);
+  background:
+    radial-gradient(ellipse at 100% 0, #d4f1ff, transparent 40%),
+    linear-gradient(180deg, #eff8ff, #fff 42%, #f7fcff);
+  box-shadow: 0 20px 60px rgb(16 39 78 / 19%);
+}
+
+.modal[data-state="open"] {
+  animation: enter 240ms ease-out both;
+}
+
+.modal[data-state="closed"] {
+  animation: leave 160ms ease-in both;
+}
+
+.modal > .decor {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.decor img {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.topWave {
+  top: 0;
+  right: 0;
+  width: 45%;
+}
+
+.bottomWave {
+  right: 0;
+  bottom: 0;
+  width: 58%;
+}
+
+.diamond {
+  top: 30px;
+  right: 32%;
+  width: 64px;
+}
+
+.rays {
+  top: 22px;
+  left: 102px;
+  width: 34px;
+}
+
+.stars {
+  right: 8%;
+  bottom: 12px;
+  width: 112px;
+  animation: float 6s ease-in-out infinite;
+}
+
+.closeRow {
+  position: sticky;
+  z-index: 3;
+  top: 12px;
+  align-self: stretch;
+  height: 0;
+}
+
+.close {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid #1397ff;
+  border-radius: 50%;
+  color: #0d73d9;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(8 125 250 / 12%);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.close:hover {
+  background: #eaf7ff;
+  box-shadow: 0 4px 10px rgb(8 125 250 / 20%);
+}
+
+.modal > div:has(> img):not(.decor) {
+  width: 92px;
+  height: auto;
+  margin: 0;
+}
+
+.modal :global([data-slot="dialog-title"]) {
+  max-width: 100%;
+  margin: 14px 0 16px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+}
+
+.modal :global([data-slot="dialog-description"]) {
+  margin: 0 0 14px;
+  color: var(--finance-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.modal > ul {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.modal > ul li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.modal > ul svg {
+  box-sizing: border-box;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 9px;
+  color: var(--finance-blue);
+  background: #eaf4ff;
+  stroke-width: 3;
+}
+
+.modal > figure {
+  padding: 2px;
+  border: 1px solid #d7e9ff;
+  border-radius: 16px;
+  background: #f0f7fe;
+  box-shadow: 0 4px 12px rgb(36 92 160 / 5%);
+}
+
+.modal > figure img {
+  border-radius: 13px;
+}
+
+.modal > p:not(:global([data-slot="dialog-description"])) {
+  width: 100%;
+  margin: 16px 0 20px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--finance-muted);
+  background: #eff4fc;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.modal > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  max-width: 100%;
+  gap: 12px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #05b9f7, #0664f5);
+  box-shadow: 0 8px 18px rgb(7 133 244 / 18%);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.modal > :is(a, button):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(7 133 244 / 27%);
+}
+
+.modal :is(button, a):focus-visible {
+  outline: 3px solid #1555ba;
+  outline-offset: 3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 600px) {
+  .modal:global([data-slot="dialog-content"]) {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 20px 18px 22px;
+    border-radius: 22px;
+  }
+  .close {
+    top: -10px;
+    right: -8px;
+  }
+  .modal > :is(a, button) {
+    width: 100%;
+  }
+  .modal > ul li {
+    line-height: 1.5;
+  }
+  .diamond,
+  .stars {
+    display: none;
+  }
+  .topWave {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

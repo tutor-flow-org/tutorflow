@@ -1,0 +1,341 @@
+/* Стили действуют только в модалке тарифа «Про». */
+.modal:global([data-slot="dialog-content"]) {
+  --pro-ink: #0f1c67;
+  --pro-blue: #0788f4;
+  --pro-muted: #586e99;
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+  max-height: calc(100dvh - 32px);
+  gap: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 40px 42px 32px;
+  border: 1px solid #e1edf5;
+  border-radius: 30px;
+  background: #fff;
+  color: var(--pro-ink);
+  box-shadow: 0 24px 70px rgb(15 28 103 / 17%);
+}
+.modal[data-state="open"] {
+  animation: enter 220ms ease-out both;
+}
+.modal[data-state="closed"] {
+  animation: leave 150ms ease-in both;
+}
+.closeRow {
+  position: sticky;
+  z-index: 2;
+  top: 40px;
+  align-self: stretch;
+  height: 0;
+}
+.close {
+  position: absolute;
+  top: -25px;
+  right: -27px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 94%);
+  color: var(--pro-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.close:hover {
+  background: #e8f2fc;
+}
+.modal .title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 35px);
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #edf8a5, #e0f3ae 52%, #bdf6dd);
+  color: var(--pro-ink);
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.titleStars {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.titleRays {
+  position: absolute;
+  top: -22px;
+  left: -36px;
+  width: 50px;
+  height: 50px;
+  pointer-events: none;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.modal .description {
+  margin: 0;
+  color: var(--pro-muted);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 0;
+}
+.price b {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.price > span {
+  color: var(--pro-muted);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.annualNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #e8f2fc;
+  color: var(--pro-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.annualNote svg {
+  flex: none;
+  color: var(--pro-blue);
+}
+.trial {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 18px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ecf8b0, #daf075);
+  color: var(--pro-ink);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.art {
+  position: relative;
+  width: 180px;
+  max-width: 100%;
+  pointer-events: none;
+}
+.robot {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.artRays {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 39px;
+  height: 39px;
+}
+.features {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.features img {
+  display: block;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+.note {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: #e8f2fc;
+  color: var(--pro-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 12px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--pro-blue), #0067ef);
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgb(8 125 245 / 15%);
+  transition:
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+.cta:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 12px 28px rgb(8 125 245 / 23%);
+}
+.modal :is(button, a):focus-visible {
+  outline: 3px solid #1684ff;
+  outline-offset: 3px;
+}
+.description,
+.price,
+.features li > span,
+.annualNote > span,
+.note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+}
+@media (max-width: 560px) {
+  .modal:global([data-slot="dialog-content"]) {
+    max-height: calc(100dvh - 24px);
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+  .close {
+    top: -16px;
+    right: -12px;
+  }
+  .closeRow {
+    top: 24px;
+  }
+  .modal .title {
+    gap: 10px;
+    padding-inline: 16px;
+    font-size: 36px;
+  }
+  .titleStars {
+    width: 28px;
+    height: 28px;
+  }
+  .titleRays {
+    top: -15px;
+    left: -16px;
+    width: 36px;
+    height: 36px;
+  }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .modal .description {
+    font-size: 15px;
+  }
+  .price {
+    margin-top: 18px;
+  }
+  .price b {
+    font-size: 44px;
+  }
+  .art {
+    justify-self: center;
+    width: 140px;
+    margin-top: 4px;
+  }
+  .artRays {
+    top: 0;
+    right: -6px;
+    width: 30px;
+    height: 30px;
+  }
+  .features {
+    margin-top: 12px;
+  }
+  .features li {
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .note {
+    margin-top: 18px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  .cta {
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal *,
+  :global([data-slot="dialog-overlay"]):has(+ .modal) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

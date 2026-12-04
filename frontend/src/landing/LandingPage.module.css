@@ -1,14 +1,23 @@
+/* Общий фон страницы и области за её краями действует только на лендинге. */
+:global(html):has(:global(#root) > .root),
+:global(body):has(:global(#root) > .root),
 .root {
+  background: var(--landing-canvas);
+}
+
+.root {
+  --landing-section-extra: 16px;
   min-height: 100dvh;
   overflow: clip;
-  background:
-    radial-gradient(ellipse 80% 640px at 80% 16%, var(--landing-lilac), transparent 82%),
-    radial-gradient(ellipse 65% 800px at 5% 25%, var(--landing-sky), transparent 90%),
-    var(--landing-bg);
   color: var(--landing-ink);
   font-family: var(--font-body);
   font-weight: 500;
   line-height: 1.5;
+}
+@media (max-width: 768px) {
+  .root {
+    --landing-section-extra: 12px;
+  }
 }
 .container {
   width: min(1120px, calc(100% - 100px));
@@ -1509,6 +1518,619 @@
     transition: none;
   }
   .featureCard:hover {
+    transform: none;
+  }
+}
+
+/* Первый этап: палитра и композиция ограничены шапкой и верхними секциями. */
+.header,
+.heroStage {
+  --hero-ink: var(--landing-ink);
+  --hero-blue: #0074f6;
+  --hero-lime: #cbe928;
+  --hero-outline: #b7d5f1;
+  --hero-gradient: linear-gradient(180deg, #19aef3, #0074f6 60%, #005bea);
+  --hero-shadow: 0 14px 28px rgb(46 140 220 / 13%);
+  color: var(--hero-ink);
+}
+.header {
+  width: min(1210px, calc(100vw - 80px));
+  margin-inline: calc((100% - min(1210px, calc(100vw - 80px))) / 2);
+  height: 72px;
+}
+.heroLogo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 237px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.heroLogo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.header .desktopNav a {
+  font-size: 16px;
+}
+.header .desktopNav a:hover {
+  color: var(--hero-blue);
+}
+.header .menuTrigger {
+  border-color: var(--hero-outline);
+  color: var(--hero-ink);
+}
+.header .button,
+.heroStage .button {
+  border-radius: 999px;
+}
+.header .primary,
+.heroStage .primary {
+  background: var(--hero-gradient);
+  box-shadow:
+    0 8px 16px rgb(0 145 244 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+.header .primary:hover,
+.heroStage .primary:hover {
+  background: linear-gradient(180deg, #129ff0, #006ce9 60%, #0057d9);
+}
+.header .outline,
+.heroStage .outline {
+  border-color: var(--hero-outline);
+  color: var(--hero-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 65%);
+}
+.header .outline:hover,
+.heroStage .outline:hover {
+  border-color: var(--hero-blue);
+  background: rgb(255 255 255 / 65%);
+}
+.header :is(a, button):focus-visible,
+.heroStage :is(a, button):focus-visible {
+  outline-color: var(--hero-blue);
+}
+.heroStage {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 28px;
+  width: min(1312px, calc(100vw - 80px));
+  margin-inline: calc((100% - min(1312px, calc(100vw - 80px))) / 2);
+}
+.heroStage::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  top: -72px;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse at 92% 3%, #c4e6fb, transparent 47%),
+    radial-gradient(ellipse at 37% 30%, #f9fcff, transparent 58%);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  pointer-events: none;
+}
+.heroStage .hero {
+  position: relative;
+  grid-template-columns: 44% 56%;
+  min-height: 480px;
+  padding: 24px 0 28px;
+  width: min(1210px, 100%);
+  margin-inline: auto;
+}
+.heroStage .heroCopy {
+  padding-top: 6px;
+}
+.heroStage .eyebrow {
+  min-height: 40px;
+  margin-bottom: 30px;
+  padding: 8px 15px;
+  background: #d4e4ff;
+  color: #0056d9;
+  font-size: 14px;
+}
+.heroStage .hero h1 {
+  margin-bottom: 38px;
+  font-size: clamp(40px, 4vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+.heroStage .underlined svg {
+  left: 18%;
+  bottom: -19px;
+  width: 78%;
+  height: 19px;
+  color: var(--hero-lime);
+}
+.heroStage .heroActions {
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+.heroStage .heroActions .button {
+  min-height: 56px;
+  padding-inline: 25px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.heroStage .mascotScene {
+  height: 456px;
+  margin: -24px -8px -4px 0;
+  align-self: start;
+}
+.heroStage .mascotBlob {
+  inset: 8% 0 7% 0;
+  background: linear-gradient(145deg, #a5e5f7, #c0eff9 65%, #d7f4ff);
+  border-radius: 57% 43% 46% 54% / 57% 49% 51% 43%;
+  transform: rotate(-12deg);
+}
+.heroStage .mascot {
+  justify-self: start;
+  width: min(100%, 604px);
+  max-width: 100%;
+  margin: 0;
+  animation: none;
+  rotate: none;
+  /* Убираем единичный пиксель в пустой зоне; силуэт и наушники не обрезаются. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 58%, 20% 58%, 20% 45%, 0 45%);
+}
+.heroStage .mascotScene:hover .mascot {
+  rotate: none;
+}
+.heroStage .mascotScene > .rays {
+  z-index: 1;
+  top: 8%;
+  left: 6%;
+  width: 76px;
+  height: 68px;
+  color: var(--hero-lime);
+}
+.heroOrbit {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12% 0 -1%;
+  width: 113%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.floatMint,
+.floatBlue {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+}
+.floatMint {
+  top: 31%;
+  left: max(-126px, calc((1210px - 100vw) / 2 + 28px));
+  width: 84px;
+  height: 86px;
+}
+.floatBlue {
+  top: 17%;
+  right: -32px;
+  width: 64px;
+  height: 67px;
+}
+.heroStage .featureGrid {
+  gap: 16px;
+  padding-top: calc(16px + var(--landing-section-extra));
+}
+.heroStage .featureCard {
+  flex-direction: row;
+  align-items: center;
+  min-height: 184px;
+  gap: 10px;
+  padding: 12px 18px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 26px;
+  background: linear-gradient(135deg, #fbfdff, #f3f8ff);
+  color: var(--hero-ink);
+  box-shadow: var(--hero-shadow);
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.featureWave {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.featureArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42%;
+  max-width: 170px;
+  height: 160px;
+  flex: none;
+  transition: transform 200ms ease;
+}
+.featureArt img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  width: auto;
+  height: auto;
+}
+.heroStage .featureRays {
+  top: -6px;
+  right: -6px;
+  left: auto;
+  width: 40px;
+  height: 36px;
+  color: var(--hero-lime);
+  transform: rotate(45deg);
+}
+.heroStage .featureTitle {
+  padding-bottom: 8px;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.heroStage .circle {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: var(--hero-ink);
+  box-shadow: 0 7px 12px rgb(46 140 220 / 12%);
+}
+.heroStage .circle svg {
+  transition: transform 200ms ease;
+}
+.heroStage .featureCard > .circle {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+}
+.heroStage .featureCard:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 30px rgb(46 140 220 / 18%);
+}
+.heroStage .featureCard:is(:hover, :focus-visible) .featureArt {
+  transform: translateY(-3px);
+}
+.heroStage :is(.featureCard, .aiStrip):is(:hover, :focus-visible) .circle svg {
+  transform: translateX(2px);
+}
+.heroStage .aiStrip {
+  min-height: 134px;
+  margin-top: calc(44px + var(--landing-section-extra));
+  gap: 20px;
+  padding: 26px 40px;
+  border-radius: 26px;
+  background: linear-gradient(105deg, #f3fccb, #d1f6fc 53%, #d7f8bd);
+  color: var(--hero-ink);
+  box-shadow: var(--hero-shadow);
+}
+.heroStage .aiBadge {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  color: var(--hero-blue);
+}
+.heroStage .aiTitle {
+  z-index: 2;
+  color: var(--landing-ink);
+  max-width: 60%;
+  font-size: 36px;
+  line-height: 1.2;
+}
+.heroStage .aiLine {
+  z-index: 0;
+  right: 17%;
+  width: 34%;
+  color: var(--hero-lime);
+}
+.heroStage .aiArt {
+  z-index: 1;
+  display: block;
+  right: 24%;
+  top: -34px;
+  width: 200px;
+  height: auto;
+  transform: none;
+  transition: transform 220ms ease;
+}
+.heroStage .aiStrip > .circle {
+  position: relative;
+  z-index: 2;
+}
+.heroStage .aiStrip:is(:hover, :focus-visible) .aiArt {
+  transform: translateY(-4px);
+}
+@media (max-width: 1199px) {
+  .header .heroLogo {
+    width: 200px;
+  }
+  .heroStage .heroActions {
+    gap: 12px;
+  }
+  .heroStage .heroActions .button {
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+  .heroStage .featureCard {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .heroStage .featureTitle {
+    font-size: 20px;
+  }
+  .heroStage .aiTitle {
+    font-size: 30px;
+  }
+  .floatMint {
+    left: -5%;
+    top: 68%;
+    width: 52px;
+    height: 54px;
+  }
+  .floatBlue {
+    right: -3%;
+    width: 48px;
+    height: 50px;
+  }
+}
+@media (max-width: 1023px) {
+  .heroStage .hero {
+    min-height: 410px;
+  }
+  .heroStage .hero h1 {
+    font-size: clamp(32px, 4vw, 40px);
+  }
+  .heroStage .eyebrow {
+    font-size: 12px;
+  }
+  .heroStage .heroActions {
+    flex-wrap: wrap;
+  }
+  .heroStage .mascotScene {
+    height: 360px;
+  }
+  .heroStage .featureGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heroStage .featureCard:last-child {
+    grid-column: 1 / -1;
+  }
+  .heroStage .featureTitle {
+    font-size: 22px;
+  }
+  .heroStage .aiStrip {
+    padding-inline: 24px;
+    gap: 16px;
+  }
+  .heroStage .aiTitle {
+    max-width: 62%;
+    font-size: 28px;
+  }
+  .heroStage .aiArt {
+    right: 10%;
+    top: -12px;
+    width: 115px;
+    height: auto;
+    opacity: 1;
+  }
+}
+@media (max-width: 768px) {
+  .header,
+  .heroStage {
+    width: calc(100vw - 40px);
+    margin-inline: calc((100% - (100vw - 40px)) / 2);
+  }
+  .header {
+    min-height: 72px;
+  }
+  .header .heroLogo {
+    width: 180px;
+  }
+  .heroStage .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
+    padding-top: 28px;
+  }
+  .heroStage .hero h1 {
+    font-size: clamp(28px, 8.5vw, 54px);
+  }
+  .heroStage .eyebrow {
+    font-size: clamp(10px, 2.8vw, 14px);
+    min-height: 36px;
+    margin-bottom: 26px;
+    padding-inline: 12px;
+  }
+  .heroStage .heroActions {
+    flex-wrap: nowrap;
+  }
+  .heroStage .heroActions .button {
+    flex: 1;
+    min-height: 48px;
+    padding-inline: 12px;
+    font-size: clamp(12px, 3.3vw, 17px);
+  }
+  .heroStage .mascotScene {
+    justify-self: center;
+    width: min(100%, 604px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: 8px 0 0;
+  }
+  .heroStage .mascotScene > .rays {
+    width: 54px;
+    height: 48px;
+  }
+  .floatMint {
+    top: 62%;
+    left: -3%;
+    width: 42px;
+    height: 44px;
+  }
+  .floatBlue {
+    top: 49%;
+    right: -1%;
+    width: 42px;
+    height: 44px;
+  }
+  .heroStage .featureGrid {
+    padding-top: var(--landing-section-extra);
+  }
+  .heroStage .aiStrip {
+    min-height: 112px;
+    margin-top: calc(32px + var(--landing-section-extra));
+    padding: 20px;
+  }
+  .heroStage .aiTitle {
+    font-size: 27px;
+    max-width: 65%;
+    letter-spacing: -0.04em;
+  }
+  .heroStage .aiBadge {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .heroStage .aiArt {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .heroStage .featureGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .header .heroLogo {
+    width: 140px;
+  }
+  .header .headerCta {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .heroStage .featureCard {
+    min-height: 146px;
+    padding: 10px 24px 10px 16px;
+    gap: 18px;
+  }
+  .heroStage .featureArt {
+    width: 110px;
+    height: 120px;
+  }
+  .heroStage .featureArt img {
+    max-height: 120px;
+  }
+  .heroStage .featureTitle {
+    padding: 0 28px 0 0;
+    font-size: clamp(19px, 5vw, 22px);
+  }
+  .heroStage .featureCard > .circle {
+    right: 14px;
+    bottom: 14px;
+  }
+  .heroStage .aiStrip {
+    gap: 12px;
+    padding: 18px 16px;
+  }
+  .heroStage .aiTitle {
+    flex: 1;
+    max-width: none;
+    font-size: 22px;
+  }
+  .heroStage .aiBadge {
+    width: 44px;
+    height: 44px;
+  }
+  .heroStage .aiBadge svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px) {
+  .header .heroLogo {
+    width: 128px;
+  }
+}
+@media (max-width: 359px) {
+  .header .heroLogo {
+    width: 112px;
+  }
+  .heroStage .heroActions {
+    flex-wrap: wrap;
+  }
+  .heroStage .heroActions .button {
+    flex-basis: 100%;
+    font-size: 14px;
+  }
+  .heroStage .featureCard {
+    gap: 12px;
+    padding-left: 10px;
+  }
+  .heroStage .featureArt {
+    width: 96px;
+  }
+  .heroStage .featureTitle {
+    font-size: 18px;
+  }
+  .heroStage .aiTitle {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroStage .heroCopy,
+  .heroStage .mascotScene {
+    animation: heroReveal 450ms ease-out both;
+  }
+  .heroStage .mascotScene {
+    animation-delay: 80ms;
+  }
+  .floatMint,
+  .floatBlue {
+    animation: heroFloat 6s ease-in-out infinite;
+  }
+  .floatBlue {
+    animation-duration: 7s;
+    animation-delay: -2s;
+  }
+}
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroStage *,
+  .heroStage *::before,
+  .heroStage *::after {
+    animation: none;
+    transition: none;
+  }
+  .heroStage .featureCard:is(:hover, :focus-visible),
+  .heroStage .featureCard:is(:hover, :focus-visible) .featureArt,
+  .heroStage .aiStrip:is(:hover, :focus-visible) .aiArt,
+  .heroStage :is(.featureCard, .aiStrip):is(:hover, :focus-visible) .circle svg {
     transform: none;
   }
 }
