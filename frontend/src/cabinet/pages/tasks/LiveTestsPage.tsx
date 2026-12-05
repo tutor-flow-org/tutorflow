@@ -64,7 +64,7 @@ export function LiveTestsPage() {
       await refresh();
     });
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-6 p-4 pb-24 sm:p-7">
+    <section className="mx-auto grid w-full max-w-6xl gap-6 p-4 pb-24 sm:p-7">
       <div className="grid gap-2">
         <span className="text-xs font-black tracking-[.16em] text-primary uppercase">
           Учебная мастерская
@@ -203,6 +203,6 @@ export function LiveTestsPage() {
           </div>
         </div>
       )}
-    </main>
+    </section>
   );
 }

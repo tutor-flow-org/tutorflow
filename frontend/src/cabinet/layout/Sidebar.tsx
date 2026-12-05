@@ -2,19 +2,19 @@ import { CalendarDays, ClipboardCheck, Home, Layers, Users, Wallet } from "lucid
 import { env } from "../../config/env";
 import { cabinet, type Role } from "../content/cabinet.ru";
 import { CabinetLink } from "../ui/CabinetLink";
-import { cx } from "../ui/cx";
+import { NavigationPanel } from "./NavigationPanel";
 import { NavIcon } from "../ui/Icon";
 import { teacherRoutes } from "../../config/routes";
 import { useLibrary } from "../tasks/library";
 import styles from "./layout.module.css";
 
-type Props = { role: Role; pathname: string; open: boolean; onClose: () => void };
+type Props = { role: Role; pathname: string; mobile: boolean; onClose: () => void };
 
 function isActive(pathname: string, path: string, prefix?: string) {
   return prefix ? pathname.startsWith(prefix) : pathname === path;
 }
 
-export function Sidebar({ role, pathname, open, onClose }: Props) {
+export function Sidebar({ role, pathname, mobile, onClose }: Props) {
   // Сколько работ ждут проверки — число у «Проверки» (REVIEW-1).
   const waiting = useLibrary().assignments.filter(
     (assignment) => assignment.status === "wait",
@@ -30,11 +30,7 @@ export function Sidebar({ role, pathname, open, onClose }: Props) {
   };
 
   return (
-    <aside
-      id="cabinet-menu"
-      className={cx(styles.side, open && styles.sideOpen)}
-      aria-label={cabinet.shell.menuLabel}
-    >
+    <NavigationPanel mobile={mobile}>
       <nav className={styles.nav} aria-label={cabinet.shell.menuLabel}>
         {cabinet.nav[role]
           .filter((item) => !env.demo || item.path !== teacherRoutes.groups)
@@ -62,13 +58,12 @@ export function Sidebar({ role, pathname, open, onClose }: Props) {
             </CabinetLink>
           ))}
       </nav>
-
       {env.demo && (
         <div className={styles.promo}>
           <b>{promo.title}</b>
           {promo.text}
         </div>
       )}
-    </aside>
+    </NavigationPanel>
   );
 }

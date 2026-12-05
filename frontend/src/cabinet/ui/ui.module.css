@@ -229,3 +229,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.tableContainer {
+  min-width: 0;
+}
+.tableControls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tableControls > span {
+  margin-right: auto;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.tableControls > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cab-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}

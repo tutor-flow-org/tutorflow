@@ -24,6 +24,7 @@ import { TrainerPage } from "./pages/TrainerPage";
 import { LiveSettingsPage } from "./pages/settings/LiveSettingsPage";
 import { SessionGate } from "./session/SessionGate";
 import { SoonPage } from "./session/SoonPage";
+import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
 
 // Разделы без маршрутов API: в демо-сборке — тестовые данные, в рабочей — «скоро» (INF-7.2, ADR интерфейса).
 const demoOnly = (screen: ReactNode, section: "finance" | "tasks" | "review" | "student") => () =>
@@ -68,8 +69,10 @@ export function CabinetApp({ pathname }: { pathname: string }) {
 
   const screen = screens[pathname];
   return (
-    <SessionGate>
-      <CabinetShell pathname={pathname}>{screen?.()}</CabinetShell>
-    </SessionGate>
+    <CabinetSurface>
+      <SessionGate>
+        <CabinetShell pathname={pathname}>{screen?.()}</CabinetShell>
+      </SessionGate>
+    </CabinetSurface>
   );
 }

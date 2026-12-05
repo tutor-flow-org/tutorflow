@@ -1,0 +1,65 @@
+/* Палитра и размеры кабинетов остаются из tokens.css, независимо от лендинга. */
+.scope,
+:global(body):has(.scope) {
+  --focus-ring: var(--color-blue);
+}
+
+:global(html):has(.scope),
+:global(body):has(.scope) {
+  background: var(--cab-bg);
+}
+
+.scope {
+  min-height: 100vh;
+}
+
+.scope :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+:global(body):has(.scope) :global([data-slot]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.scope :where(button[aria-busy="true"]) {
+  cursor: progress;
+}
+
+:global(body):has(.scope) :global([data-slot="dialog-content"]) {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope *,
+  :global(body):has(.scope) :global([data-slot]) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.switcher {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.switcher:hover,
+.switcher[data-state="open"] {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
+
+.switcher:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}

@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Sheet } from "../../shared/ui/kit/sheet";
+import { useCabinetMenu } from "../../shared/cabinet/useCabinetMenu";
 import { cabinet } from "../content/cabinet.ru";
 import { PrintHost } from "../pages/tasks/PrintSheet";
 import { NotificationsProvider } from "../ui/Notifications";
@@ -10,7 +12,7 @@ import { Topbar } from "./Topbar";
 import styles from "./layout.module.css";
 
 export function CabinetShell({ pathname, children }: { pathname: string; children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useCabinetMenu();
   const role = roleOfPath(pathname);
   const isStudentHome = pathname === studentRoutes.home;
   const isStudio = [
@@ -24,44 +26,36 @@ export function CabinetShell({ pathname, children }: { pathname: string; childre
 
   return (
     <NotificationsProvider>
-      <div
-        className={cx(
-          styles.app,
-          (pathname === teacherRoutes.overview ||
-            pathname === teacherRoutes.schedule ||
-            pathname === teacherRoutes.students ||
-            pathname === teacherRoutes.groups ||
-            pathname === teacherRoutes.finance ||
-            isStudio) &&
-            styles.home,
-          pathname === teacherRoutes.schedule && styles.schedule,
-          pathname === teacherRoutes.students && styles.students,
-          pathname === teacherRoutes.finance && styles.finance,
-          isStudio && styles.studio,
-          role === "student" && styles.student,
-          isStudentHome && styles.studentMain,
-        )}
-      >
-        <a className={styles.skip} href="#cabinet-main">
-          {cabinet.shell.skip}
-        </a>
-        <Topbar
-          role={role}
-          menuOpen={menuOpen}
-          onToggleMenu={() => setMenuOpen((value) => !value)}
-        />
-        <Sidebar
-          role={role}
-          pathname={pathname}
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-        />
-        <div className={styles.main}>
-          <main id="cabinet-main" tabIndex={-1}>
-            {children}
-          </main>
+      <Sheet open={menu.open} onOpenChange={menu.setOpen}>
+        <div
+          className={cx(
+            styles.app,
+            (pathname === teacherRoutes.overview ||
+              pathname === teacherRoutes.schedule ||
+              pathname === teacherRoutes.students ||
+              pathname === teacherRoutes.groups ||
+              pathname === teacherRoutes.finance ||
+              isStudio) &&
+              styles.home,
+            pathname === teacherRoutes.schedule && styles.schedule,
+            pathname === teacherRoutes.students && styles.students,
+            pathname === teacherRoutes.finance && styles.finance,
+            isStudio && styles.studio,
+            isStudentHome && styles.studentMain,
+          )}
+        >
+          <a className={styles.skip} href="#cabinet-main">
+            {cabinet.shell.skip}
+          </a>
+          <Topbar role={role} pathname={pathname} menuOpen={menu.open} />
+          <Sidebar role={role} pathname={pathname} mobile={menu.mobile} onClose={menu.close} />
+          <div className={styles.main}>
+            <main id="cabinet-main" tabIndex={-1}>
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </Sheet>
       <PrintHost />
     </NotificationsProvider>
   );

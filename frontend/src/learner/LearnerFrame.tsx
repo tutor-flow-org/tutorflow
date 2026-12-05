@@ -9,6 +9,8 @@ import { cx } from "../cabinet/ui/cx";
 import layout from "../cabinet/layout/layout.module.css";
 import { learner } from "./learner.ru";
 import type { Account } from "./useAccount";
+import { availableCabinets, isCabinetActive } from "../shared/cabinet/navigation";
+import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
 
 async function logout() {
   try {
@@ -19,25 +21,15 @@ async function logout() {
 }
 
 function CabinetNav({ account, pathname }: { account: Account; pathname: string }) {
-  const { cabinets } = account;
-  const items = [
-    { href: routes.teacherCabinet, label: learner.nav.teacher, show: cabinets.teacherEnabled },
-    {
-      href: routes.studentCabinet,
-      label: learner.nav.student,
-      show: cabinets.studentAvailable || pathname.startsWith(routes.studentCabinet),
-    },
-    {
-      href: routes.parentCabinet,
-      label: learner.nav.parent,
-      show: cabinets.parentAvailable || pathname.startsWith(routes.parentCabinet),
-    },
-  ].filter((item) => item.show);
+  const items = availableCabinets(account.cabinets).map((item) => ({
+    ...item,
+    label: learner.nav[item.id],
+  }));
   if (items.length === 0) return null;
   return (
     <nav aria-label={learner.nav.label} className="flex gap-1 rounded-xl bg-secondary p-1">
       {items.map((item) => {
-        const current = pathname.startsWith(item.href);
+        const current = isCabinetActive(pathname, item.href);
         return (
           <CabinetLink
             key={item.href}
@@ -69,23 +61,25 @@ export function LearnerFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-        <CabinetLink className={layout.logo} href={routes.home} aria-label={learner.homeLabel}>
-          <BrandMark compactAt={380} />
-        </CabinetLink>
-        {account && (
-          <div className="flex flex-wrap items-center gap-3">
-            <CabinetNav account={account} pathname={pathname} />
-            <span className="text-sm font-bold">{account.profile.displayName}</span>
-            <Button icon={LogOut} onClick={() => void logout()}>
-              {learner.logout}
-            </Button>
-          </div>
-        )}
-      </header>
-      <main className="mx-auto grid max-w-3xl gap-5 px-4 pt-2 pb-16">{children}</main>
-    </div>
+    <CabinetSurface>
+      <div className="min-h-screen bg-background text-foreground">
+        <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <CabinetLink className={layout.logo} href={routes.home} aria-label={learner.homeLabel}>
+            <BrandMark compactAt={380} />
+          </CabinetLink>
+          {account && (
+            <div className="flex flex-wrap items-center gap-3">
+              <CabinetNav account={account} pathname={pathname} />
+              <span className="text-sm font-bold">{account.profile.displayName}</span>
+              <Button icon={LogOut} onClick={() => void logout()}>
+                {learner.logout}
+              </Button>
+            </div>
+          )}
+        </header>
+        <main className="mx-auto grid max-w-3xl gap-5 px-4 pt-2 pb-16">{children}</main>
+      </div>
+    </CabinetSurface>
   );
 }
 

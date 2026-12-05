@@ -99,7 +99,7 @@ export function LiveWorksPage() {
     });
   };
   return (
-    <main className="mx-auto grid w-full max-w-5xl gap-5 p-4 pb-24">
+    <section className="mx-auto grid w-full max-w-5xl gap-5 p-4 pb-24">
       <h1 className="text-3xl font-black">Назначенные работы</h1>
       <nav aria-label="Учебная мастерская" className="flex flex-wrap gap-3 text-sm font-bold">
         <CabinetLink href={teacherRoutes.tasksBank}>Материалы</CabinetLink>
@@ -183,6 +183,6 @@ export function LiveWorksPage() {
           )}
         </>
       )}
-    </main>
+    </section>
   );
 }

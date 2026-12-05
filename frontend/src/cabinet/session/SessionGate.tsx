@@ -8,6 +8,7 @@ import { cabinet } from "../content/cabinet.ru";
 import { teacherPerson } from "../mocks/people";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
+import { StatusPanel } from "../ui/StatusPanel";
 import { SessionContext, type CabinetSession } from "./SessionContext";
 
 const text = cabinet.session;
@@ -16,7 +17,7 @@ type State =
   | { kind: "loading" }
   | { kind: "failed" }
   | { kind: "noTeacher"; profile: Profile; cabinets: Cabinets }
-  | { kind: "ready"; profile: Profile };
+  | { kind: "ready"; profile: Profile; cabinets: Cabinets };
 
 const toLogin = () => window.location.assign(`${routes.home}${LOGIN_HASH}`);
 
@@ -47,7 +48,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
       const [profile, cabinets] = await Promise.all([authApi.profile(), authApi.cabinets()]);
       setState(
         cabinets.teacherEnabled
-          ? { kind: "ready", profile }
+          ? { kind: "ready", profile, cabinets }
           : { kind: "noTeacher", profile, cabinets },
       );
     } catch (error) {
@@ -68,6 +69,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
       demo: true,
       displayName: teacherPerson.name,
       timezone: "Asia/Novosibirsk",
+      cabinets: { teacherEnabled: true, studentAvailable: true, parentAvailable: false },
       logout: () => window.location.assign(routes.home),
     };
     return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
@@ -76,17 +78,16 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (state.kind === "loading") {
     return (
       <Centered>
-        <p className="m-0 text-sm font-bold text-muted-foreground" role="status">
-          {text.loading}
-        </p>
+        <StatusPanel tone="loading" title={text.loading} />
       </Centered>
     );
   }
   if (state.kind === "failed") {
     return (
       <Centered>
-        <EmptyState
-          icon={PhCloudSlash}
+        <StatusPanel
+          tone="error"
+          icon={<PhCloudSlash size={28} />}
           title={text.failed}
           action={<Button onClick={() => void load()}>{text.retry}</Button>}
         />
@@ -99,7 +100,11 @@ export function SessionGate({ children }: { children: ReactNode }) {
       setEnableFailed(false);
       try {
         await authApi.enableTeacherCabinet();
-        setState({ kind: "ready", profile: state.profile });
+        setState({
+          kind: "ready",
+          profile: state.profile,
+          cabinets: { ...state.cabinets, teacherEnabled: true },
+        });
       } catch (error) {
         if (error instanceof AuthError && error.code === "unauthenticated") toLogin();
         else setEnableFailed(true);
@@ -119,7 +124,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
                   Не удалось включить кабинет. Проверьте доступ к роли репетитора.
                 </p>
               )}
-              <Button variant="primary" disabled={enabling} onClick={() => void enable()}>
+              <Button variant="primary" loading={enabling} onClick={() => void enable()}>
                 {text.enable}
               </Button>
               {state.cabinets.studentAvailable && (
@@ -144,8 +149,10 @@ export function SessionGate({ children }: { children: ReactNode }) {
     demo: false,
     displayName: state.profile.displayName || "Репетитор",
     timezone: state.profile.timezone,
+    cabinets: state.cabinets,
     logout: () => void logout(),
-    updateProfile: (profile) => setState({ kind: "ready", profile }),
+    updateProfile: (profile) =>
+      setState((current) => (current.kind === "ready" ? { ...current, profile } : current)),
   };
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }

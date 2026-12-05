@@ -1,5 +1,7 @@
 import type { ComponentProps } from "react";
 import type { LucideIcon } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import styles from "./StatusPanel.module.css";
 import { Button as KitButton } from "@/shared/ui/kit/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/kit/tooltip";
 
@@ -7,14 +9,33 @@ type Props = Omit<ComponentProps<"button">, "ref"> & {
   variant?: "default" | "primary" | "lime";
   size?: "md" | "sm";
   icon?: LucideIcon;
+  loading?: boolean;
 };
 
 const variants = { default: "secondary", primary: "default", lime: "highlight" } as const;
 
-export function Button({ variant = "default", size = "md", icon: Icon, children, ...rest }: Props) {
+export function Button({
+  variant = "default",
+  size = "md",
+  icon: Icon,
+  loading = false,
+  disabled,
+  children,
+  ...rest
+}: Props) {
   return (
-    <KitButton variant={variants[variant]} size={size === "sm" ? "sm" : "default"} {...rest}>
-      {Icon && <Icon aria-hidden="true" />}
+    <KitButton
+      variant={variants[variant]}
+      size={size === "sm" ? "sm" : "default"}
+      {...rest}
+      disabled={disabled || loading}
+      aria-busy={loading || rest["aria-busy"]}
+    >
+      {loading ? (
+        <LoaderCircle className={styles.spinner} aria-hidden="true" />
+      ) : (
+        Icon && <Icon aria-hidden="true" />
+      )}
       {children}
     </KitButton>
   );
