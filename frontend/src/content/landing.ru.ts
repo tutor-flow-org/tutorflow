@@ -3,7 +3,8 @@ import { routes, studentRoutes, teacherRoutes } from "../config/routes.ts";
 import { publicBrand, siteConfig } from "../config/site.ts";
 import type { AuthErrorCode } from "../features/auth/api/types";
 
-const { brand, trialDays, freeStudentsLimit, proPriceRub } = siteConfig;
+const { brand, trialDays, freeStudentsLimit, startPriceRub, proPriceRub, annualDiscountPercent } =
+  siteConfig;
 
 type SceneTone = "lime" | "plus" | "minus";
 
@@ -173,7 +174,7 @@ export const landing = {
     subtitle: "Кабинет репетитора с ИИ‑помощником: расписание, оплаты и домашние задания",
     cta: "Создать кабинет бесплатно",
     demo: "Смотреть демо",
-    sticker: "0 ₽ на старте",
+    sticker: `${trialDays} дней Про бесплатно`,
   },
 
   // Три выгоды карточками в пастельных цветах (VIBE-2).
@@ -211,7 +212,7 @@ export const landing = {
     ] as const,
     answers: {
       teacher: {
-        text: "Отлично! Кабинет создаётся за минуту, до 3 учеников — бесплатно.",
+        text: `Отлично! Кабинет создаётся за минуту, до ${freeStudentsLimit} учеников — в тарифе «Старт».`,
         action: "Создать кабинет",
       },
       student: {
@@ -542,9 +543,9 @@ export const landing = {
       {
         id: "start",
         name: "Старт",
-        price: "0 ₽",
-        period: null,
-        priceNote: "Бесплатно навсегда",
+        price: `${startPriceRub} ₽`,
+        period: " / мес",
+        priceNote: `${Math.round(startPriceRub * (1 - annualDiscountPercent / 100))} ₽/мес при оплате за год`,
         seal: null,
         featuresTitle: "Что входит",
         features: [
@@ -556,7 +557,7 @@ export const landing = {
           { title: "Баланс и оплаты", text: "Долг и предоплата считаются сами" },
           { title: "Напоминания об уроках", text: "Ученику в Telegram или на почту" },
         ],
-        cta: "Начать бесплатно",
+        cta: "Создать кабинет",
       },
       {
         id: "pro",
@@ -588,7 +589,7 @@ export const landing = {
         items: [
           {
             question: "Сколько это стоит?",
-            answer: `До ${freeStudentsLimit} учеников бесплатно. Про стоит ${proPriceRub} ₽ в месяц, первые ${trialDays} дней бесплатно.`,
+            answer: `Старт — ${startPriceRub} ₽ в месяц, до ${freeStudentsLimit} учеников. Про — ${proPriceRub} ₽ в месяц, первые ${trialDays} дней бесплатно. При оплате за год скидка ${annualDiscountPercent}%.`,
           },
           {
             question: "Можно перенести базу из Excel?",
@@ -647,7 +648,7 @@ export const landing = {
           },
           {
             question: "Нужна карта для пробного периода?",
-            answer: "Нет. После пробного периода можно остаться на бесплатном тарифе.",
+            answer: "Нет. После пробного периода можно выбрать подходящий тариф.",
           },
           { question: "Можно забрать данные?", answer: "Да, выгрузка в Excel в любой момент." },
         ],

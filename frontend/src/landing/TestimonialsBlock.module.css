@@ -1,0 +1,587 @@
+.section {
+  --review-ink: var(--landing-ink);
+  --review-blue: #1295ff;
+  --review-muted: #6475a1;
+  --review-lime: #d7f11d;
+  position: relative;
+  isolation: isolate;
+  width: min(1160px, calc(100vw - 80px));
+  margin: calc(64px + var(--landing-section-extra))
+    calc((100% - min(1160px, calc(100vw - 80px))) / 2) 0;
+  padding-bottom: 24px;
+  color: var(--review-ink);
+}
+.backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 14% -6% 8%;
+  background: linear-gradient(115deg, #c6efff, #d6f1ff 45%, #cff8e9);
+  border-radius: 48% 52% 43% 57% / 56% 40% 60% 44%;
+  transform: rotate(-8deg);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.wave {
+  position: absolute;
+  z-index: -1;
+  inset: 16% -8% 0;
+  width: 116%;
+  height: 80%;
+  stroke: #c7ee00;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.header {
+  position: relative;
+  min-height: 190px;
+  margin-bottom: 28px;
+}
+.copy {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #c7ebff;
+  color: #0086eb;
+  font-size: 13px;
+  font-weight: 800;
+}
+.title {
+  position: relative;
+  width: fit-content;
+  margin-top: 12px;
+}
+.title h2 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.section .titleRays {
+  top: -25px;
+  right: -52px;
+  left: auto;
+  width: 52px;
+  height: 48px;
+  color: var(--review-lime);
+  transform: rotate(45deg);
+}
+.lead {
+  max-width: 570px;
+  margin-top: 14px;
+  color: var(--review-muted);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.sampleLabel {
+  margin-top: 8px;
+  color: var(--review-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.clouds {
+  position: absolute;
+  top: -14px;
+  right: 4%;
+  width: 320px;
+  height: 190px;
+  pointer-events: none;
+}
+.likeCloud,
+.ratingCloud {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.likeCloud {
+  top: 0;
+  right: 0;
+  width: 126px;
+  height: 116px;
+  border: 2px solid #a1e5ff;
+  border-radius: 34px;
+  background: linear-gradient(140deg, #9be4ff, #2bb4ef 65%, #0095e0);
+  box-shadow:
+    inset 4px 5px 8px rgb(255 255 255 / 55%),
+    0 10px 12px rgb(27 163 217 / 16%);
+  color: #f7fdff;
+  transform: rotate(12deg);
+}
+.likeCloud::after,
+.ratingCloud::after {
+  position: absolute;
+  content: "";
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+.likeCloud::after {
+  right: 24px;
+  bottom: -12px;
+  background: #0ea5e8;
+  transform: rotate(45deg);
+}
+.likeCloud svg {
+  position: relative;
+  z-index: 1;
+  stroke: #dff5ff;
+  stroke-width: 1.3;
+}
+.ratingCloud {
+  top: 54px;
+  left: 0;
+  width: 210px;
+  height: 116px;
+  border: 2px solid #fff;
+  border-radius: 54px;
+  background: linear-gradient(145deg, #fff, #f7fcff 55%, #deeff7);
+  box-shadow:
+    inset 0 3px 4px #fff,
+    0 10px 13px rgb(48 157 199 / 15%);
+  transform: rotate(-8deg);
+}
+.ratingCloud::after {
+  bottom: -10px;
+  left: 32px;
+  background: #e8f5fb;
+  transform: rotate(22deg) skewY(-22deg);
+}
+/* В архиве сохранена только нижняя полоса со звёздами: используем её внутри живого облака. */
+.ratingStars {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  width: 168px;
+  height: 56px;
+}
+.ratingStars img {
+  position: absolute;
+  top: -80px;
+  left: 0;
+  width: 214px;
+  height: auto;
+}
+.cloudRays {
+  position: absolute;
+  top: -22px;
+  right: -40px;
+  width: 48px;
+  height: auto;
+}
+.track {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.track[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.track[data-count="1"] {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 270px;
+  margin: 0;
+  padding: 26px 28px 24px;
+  border: 1px solid #fff;
+  border-radius: 32px;
+  background: linear-gradient(135deg, #fff, #f5faff);
+  box-shadow: 0 12px 25px rgb(65 126 209 / 12%);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 30px rgb(66 138 228 / 20%);
+}
+.selected {
+  min-height: 310px;
+  padding: 28px 30px;
+  border: 2px solid #96d7fb;
+  background: linear-gradient(135deg, #bce7ff, #e4f8f6 65%, #e8fbdf);
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 85%),
+    0 15px 28px rgb(66 138 228 / 18%);
+}
+.selected:hover {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    0 18px 34px rgb(66 138 228 / 25%);
+}
+.quoteMark {
+  height: 44px;
+  color: #1295ff;
+  font-family: Georgia, serif;
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 0.95;
+}
+.selected .quoteMark {
+  color: #fff;
+}
+.favorite {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--review-lime);
+  color: var(--review-ink);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 4px 8px rgb(125 178 79 / 10%);
+}
+.section .cardRays {
+  top: -34px;
+  right: 6px;
+  left: auto;
+  width: 54px;
+  height: 50px;
+  color: var(--review-lime);
+  transform: rotate(45deg);
+}
+.card blockquote {
+  flex: 1;
+  margin: 10px 0 20px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.42;
+  letter-spacing: -0.035em;
+}
+.selected blockquote {
+  font-size: 19px;
+}
+.card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid #d6e9f8;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #d5f3fc;
+  color: #0089ed;
+  font-size: 17px;
+  font-weight: 800;
+}
+.selected .avatar {
+  background: rgb(255 255 255 / 65%);
+}
+.card figcaption > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.card figcaption b {
+  font-size: 17px;
+  font-weight: 800;
+}
+.card figcaption > span > span {
+  color: var(--review-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: fit-content;
+  margin: 28px auto 0;
+  padding: 7px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 75%);
+  box-shadow: 0 9px 18px rgb(65 126 209 / 12%);
+}
+.arrow,
+.dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.arrow {
+  background: #fff;
+  color: var(--review-ink);
+  box-shadow: 0 4px 8px rgb(65 126 209 / 12%);
+}
+.arrow svg {
+  transition: transform 200ms ease;
+}
+.arrow:first-child:hover svg {
+  transform: translateX(-2px);
+}
+.arrow:last-child:hover svg {
+  transform: translateX(2px);
+}
+.dot {
+  background: transparent;
+}
+.dot > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #b7e9f7;
+  transition: background-color 200ms ease;
+}
+.dot[aria-current] > span {
+  background: #008df0;
+}
+.section :is(button, [tabindex]):focus-visible {
+  outline: 3px solid var(--review-blue);
+  outline-offset: 5px;
+  border-radius: 20px;
+}
+.books {
+  position: absolute;
+  bottom: -24px;
+  left: 8px;
+  width: 220px;
+  height: auto;
+  clip-path: polygon(
+    47% 37%,
+    100% 43%,
+    100% 91%,
+    90% 100%,
+    12% 95%,
+    5% 81%,
+    8% 68%,
+    22% 62%,
+    17% 52%,
+    22% 44%
+  );
+  pointer-events: none;
+}
+@media (max-width: 1199px) {
+  .title h2 {
+    font-size: 36px;
+  }
+  .clouds {
+    right: 1%;
+    transform: scale(0.9);
+    transform-origin: top right;
+  }
+  .card {
+    padding-inline: 22px;
+  }
+  .selected {
+    padding-inline: 24px;
+  }
+  .favorite {
+    right: 18px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  .card figcaption {
+    gap: 10px;
+  }
+  .card figcaption > span > span {
+    font-size: 12px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .selected {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 250px;
+  }
+  .cardRays {
+    display: none;
+  }
+  .selected blockquote {
+    max-width: 620px;
+  }
+  .clouds {
+    top: 14px;
+    right: -12px;
+    scale: 0.8;
+  }
+  .lead {
+    font-size: 16px;
+  }
+}
+@media (max-width: 768px) {
+  .section {
+    width: calc(100vw - 40px);
+    margin-inline: calc((100% - (100vw - 40px)) / 2);
+  }
+}
+@media (max-width: 700px) {
+  .section {
+    margin-top: calc(52px + var(--landing-section-extra));
+    padding-bottom: 20px;
+  }
+  .header {
+    min-height: 0;
+    margin-bottom: 36px;
+    padding-bottom: 114px;
+  }
+  .copy {
+    max-width: 100%;
+  }
+  .title h2 {
+    font-size: clamp(26px, 6.8vw, 36px);
+  }
+  .section .titleRays {
+    display: none;
+  }
+  .lead {
+    max-width: 440px;
+    font-size: 16px;
+  }
+  .clouds {
+    inset: auto 16px -8px auto;
+    width: 245px;
+    height: 150px;
+    transform: none;
+    scale: 0.7;
+    transform-origin: bottom right;
+  }
+  .likeCloud {
+    top: -10px;
+  }
+  .ratingCloud {
+    left: -40px;
+    top: 40px;
+  }
+  .section .track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card:not(.selected) {
+    display: none;
+  }
+  .selected {
+    min-height: 310px;
+    padding: 24px;
+    border-radius: 28px;
+  }
+  .favorite {
+    right: 20px;
+    top: 24px;
+    padding-inline: 10px;
+  }
+  .selected blockquote {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .section .cardRays {
+    top: -26px;
+    width: 42px;
+    height: 40px;
+  }
+  .controls {
+    margin-top: 24px;
+  }
+  .books {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .selected {
+    min-height: 350px;
+    padding: 22px;
+  }
+  .favorite {
+    right: 16px;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .card figcaption {
+    gap: 8px;
+  }
+  .card figcaption b {
+    font-size: 16px;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clouds,
+  .books {
+    animation: reviewFloat 8s ease-in-out infinite;
+  }
+  .books {
+    animation-delay: -3s;
+  }
+  .card {
+    animation: reviewReveal 320ms ease-out;
+  }
+  .header:hover .titleRays,
+  .header:hover .cloudRays,
+  .selected:hover .cardRays {
+    animation: reviewPulse 1s ease-in-out;
+  }
+}
+@keyframes reviewFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+@keyframes reviewReveal {
+  from {
+    opacity: 0;
+    translate: 4px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes reviewPulse {
+  50% {
+    opacity: 0.86;
+    scale: 1.05;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none;
+    transition: none;
+  }
+  .card:hover,
+  .arrow:hover svg {
+    transform: none;
+  }
+}

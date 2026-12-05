@@ -1,0 +1,508 @@
+/* Новый вариант ограничен секцией тарифов; блок демо использует прежние стили. */
+.section {
+  --pricing-ink: var(--landing-ink);
+  --pricing-blue: #0f7dff;
+  --pricing-muted: #6b789f;
+  --pricing-lime: #d9ef53;
+  position: relative;
+  isolation: isolate;
+  width: min(1240px, calc(100vw - 80px));
+  margin: 0 calc((100% - min(1240px, calc(100vw - 80px))) / 2);
+  color: var(--pricing-ink);
+}
+.section::before {
+  position: absolute;
+  z-index: -2;
+  content: "";
+  inset: 68px auto -20px 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse at 5% 48%, rgb(183 230 255 / 48%), transparent 48%),
+    radial-gradient(ellipse at 98% 20%, rgb(172 230 255 / 45%), transparent 50%);
+  pointer-events: none;
+}
+.heading {
+  position: relative;
+  width: max-content;
+  margin-inline: auto;
+}
+.section .heading h2 {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.section .titleRays {
+  top: -22px;
+  right: -56px;
+  left: auto;
+  width: 60px;
+  height: 50px;
+  color: var(--pricing-lime);
+  transform: rotate(90deg);
+}
+.section .billingToggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(448px, 100%);
+  gap: 6px;
+  margin: 24px auto 36px;
+  padding: 4px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 12px 24px rgb(72 115 170 / 10%);
+}
+.billingToggle .billingOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 48px;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pricing-ink);
+  background: transparent;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+.billingToggle .billingOption[data-state="on"] {
+  color: #fff;
+  background: linear-gradient(180deg, #18b9fa, #0084ff);
+  box-shadow:
+    0 0 0 3px #3abcf9,
+    inset 0 0 0 3px #fff,
+    0 8px 18px rgb(16 140 255 / 16%);
+}
+.discount {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--pricing-ink);
+  background: linear-gradient(180deg, #edf8b1, var(--pricing-lime));
+  line-height: 1.35;
+}
+.pricingWave {
+  position: absolute;
+  z-index: -1;
+  top: 180px;
+  left: -7%;
+  width: 114%;
+  height: 206px;
+  stroke: var(--pricing-lime);
+  stroke-width: 3;
+  pointer-events: none;
+}
+.section .grid {
+  position: relative;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.section .card,
+.section .cta {
+  position: relative;
+  min-height: clamp(350px, 26vw, 400px);
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid #fff;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #fff 20%, #f5fbff 60%, #e9f3ff);
+  box-shadow: 0 18px 40px rgb(72 115 170 / 12%);
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.section .card:is(:hover, :focus-within),
+.section .cta:is(:hover, :focus-within) {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 42px rgb(72 115 170 / 17%);
+}
+.section .pro {
+  padding: 23px;
+  border: 2px solid #fff;
+  box-shadow: 0 16px 36px rgb(46 158 255 / 15%);
+}
+.pro::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  top: 18px;
+  right: 0;
+  width: 48%;
+  height: 58%;
+  background: radial-gradient(ellipse, rgb(185 226 255 / 48%), transparent 70%);
+  pointer-events: none;
+}
+.summary {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 172px;
+}
+.section .card h3 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.summary > :first-child {
+  gap: 7px 9px;
+  margin-bottom: 15px;
+}
+.summary > :first-child > span {
+  padding: 4px 10px;
+  color: var(--pricing-ink);
+  background: linear-gradient(180deg, #edf8b1, var(--pricing-lime));
+  font-size: clamp(10px, 1vw, 15px);
+}
+.summary p {
+  gap: 7px;
+  margin: 0;
+}
+.summary p b {
+  font-size: clamp(42px, 3.6vw, 56px);
+  letter-spacing: -0.055em;
+}
+.card:not(.pro) .summary p {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.summary p > span,
+.summary > span {
+  color: var(--pricing-muted);
+  font-size: clamp(16px, 1.55vw, 23px);
+  font-weight: 700;
+}
+.summary > span {
+  display: inline-flex;
+  margin-top: 7px;
+}
+.summary .annualNote {
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: var(--pricing-ink);
+  background: #e0efff;
+  font-size: clamp(10px, 0.9vw, 12px);
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgb(72 115 170 / 5%);
+}
+.annualNote svg {
+  flex: none;
+  color: var(--pricing-blue);
+}
+.planArt {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: 8px;
+  width: clamp(140px, 14vw, 208px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+.proArt {
+  right: 6px;
+  width: clamp(180px, 17.2vw, 258px);
+  /* Исключаем одиночные пиксели в пустом поле, сохраняя робота, облачко и книгу. */
+  clip-path: polygon(0 7%, 100% 7%, 100% 100%, 0 100%, 0 46%, 33% 46%, 33% 36%, 0 36%);
+  filter: drop-shadow(0 8px 7px rgb(45 109 165 / 14%));
+}
+.card:not(.pro) .planArt {
+  width: 160px;
+}
+.section .cardRays,
+.section .ctaRays {
+  z-index: 1;
+  top: 4px;
+  right: 14px;
+  left: auto;
+  display: block;
+  width: 48px;
+  height: 40px;
+  color: var(--pricing-lime);
+  transform: rotate(90deg);
+}
+.section .proRays {
+  top: 20px;
+  right: 16px;
+  width: 45px;
+}
+.benefits {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 34px 0 0;
+  list-style: none;
+  font-size: clamp(14px, 1.2vw, 17px);
+  font-weight: 750;
+  line-height: 1.4;
+}
+.benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.benefits svg {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  padding: 5px;
+  border-radius: 50%;
+  color: var(--pricing-ink);
+  background: linear-gradient(180deg, #edf8b1, var(--pricing-lime));
+  stroke-width: 3;
+}
+.section .card > button {
+  right: 18px;
+  bottom: 18px;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+}
+.section .card > button > span:last-child {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  color: var(--pricing-ink);
+  background: #fff;
+  box-shadow: 0 6px 12px rgb(71 116 198 / 12%);
+}
+.section .card > button svg {
+  width: 23px;
+  height: 23px;
+}
+.section .cta {
+  grid-column: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+  background: linear-gradient(135deg, #f8fff2, #ecfbe7 60%, #ebfbf5);
+}
+.section .cta h2 {
+  font-size: clamp(25px, 2.2vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.ctaArt {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  width: 100%;
+  min-height: 146px;
+}
+.ctaArt img {
+  display: block;
+  width: min(95%, 196px);
+  height: auto;
+}
+.section .ctaRays {
+  top: 116px;
+  right: 12px;
+}
+.section .cta button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #08b9f4, #0084ff);
+  box-shadow: 0 8px 18px rgb(16 140 255 / 18%);
+  font-size: clamp(14px, 1.15vw, 17px);
+  white-space: nowrap;
+}
+.section .cta button:hover {
+  background: linear-gradient(180deg, #00a7eb, #0074ed);
+}
+.section :is(a, button):focus-visible {
+  outline: 3px solid var(--pricing-blue);
+  outline-offset: 4px;
+}
+@media (max-width: 1199px) {
+  .section .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 18px;
+  }
+  .section .card {
+    min-height: 350px;
+  }
+  .section .cta {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 154px minmax(0, 1fr);
+    align-items: center;
+    min-height: 156px;
+    gap: 18px;
+  }
+  .section .cta h2 {
+    font-size: 26px;
+  }
+  .ctaArt {
+    min-height: 104px;
+  }
+  .ctaArt img {
+    max-height: 130px;
+    width: auto;
+    max-width: 100%;
+  }
+  .section .ctaRays {
+    top: 10px;
+    right: 34%;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .card:not(.pro) .planArt {
+    right: 0;
+    width: 96px;
+  }
+  .proArt {
+    top: 56px;
+    right: 0;
+    width: 156px;
+  }
+}
+@media (max-width: 768px) {
+  .section {
+    width: calc(100vw - 40px);
+    margin-inline: calc((100% - (100vw - 40px)) / 2);
+  }
+  .section .card,
+  .section .cta {
+    padding: 20px;
+  }
+  .section .pro {
+    padding: 19px;
+  }
+  .summary .annualNote {
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .section .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .section .card,
+  .section .cta {
+    min-height: 344px;
+    border-radius: 25px;
+  }
+  .section .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .section .card h3,
+  .section .cta h2 {
+    font-size: 28px;
+  }
+  .summary {
+    min-height: 178px;
+  }
+  .summary > :first-child > span {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+  .summary p b {
+    font-size: 42px;
+  }
+  .summary p > span,
+  .summary > span {
+    font-size: 18px;
+  }
+  .summary .annualNote {
+    font-size: 10px;
+  }
+  .planArt {
+    top: 24px;
+    right: 8px;
+    width: 156px;
+  }
+  .card:not(.pro) .planArt {
+    right: 8px;
+    width: 156px;
+  }
+  .proArt {
+    top: 72px;
+    right: 0;
+    width: 136px;
+  }
+  .benefits {
+    padding-right: 28px;
+    font-size: 14px;
+  }
+  .benefits li {
+    gap: 8px;
+  }
+  .benefits svg {
+    width: 22px;
+    height: 22px;
+  }
+  .section .card > button,
+  .section .card > button > span:last-child {
+    width: 44px;
+    height: 44px;
+  }
+  .ctaArt {
+    min-height: 160px;
+  }
+  .ctaArt img {
+    width: 180px;
+    max-height: none;
+  }
+  .section .ctaRays {
+    top: 94px;
+    right: 28px;
+  }
+  .section .cta button {
+    font-size: 16px;
+  }
+  .section .billingToggle {
+    gap: 4px;
+    margin-block: 20px 28px;
+  }
+  .billingToggle .billingOption {
+    height: 44px;
+    gap: 5px;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .discount {
+    padding-inline: 6px;
+  }
+  .section .titleRays {
+    top: -16px;
+    right: -42px;
+    width: 46px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    transition: none;
+    animation: none;
+  }
+  .section .card:is(:hover, :focus-within),
+  .section .cta:is(:hover, :focus-within) {
+    transform: none;
+  }
+}
