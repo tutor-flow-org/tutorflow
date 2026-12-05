@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const theme = readFileSync(new URL("./cabinet-theme.module.css", import.meta.url), "utf8");
+const theme = readFileSync(new URL("../../styles/tokens.css", import.meta.url), "utf8");
 
 const color = (name: string) => {
   const value = theme.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
@@ -31,6 +31,6 @@ describe("Issue #192: контраст обычного текста не ниж
   });
   it("сохраняет читаемость основной кнопки и ошибки", () => {
     expect(contrast(color("color-blue"), "#ffffff")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(color("color-error"), "#fff0f2")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color("color-error"), "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -2,11 +2,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: clamp(24px, 4vw, 44px) 20px;
+  padding: 48px 24px;
   border: 1px dashed var(--cab-line);
-  border-radius: 22px;
+  border-radius: 12px;
   color: var(--color-ink);
   background: var(--color-paper);
   text-align: center;
@@ -14,11 +14,11 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   margin-bottom: 4px;
-  border-radius: 18px;
-  background: var(--cab-blue-soft);
+  border-radius: 50%;
+  background: var(--vibe-lavender);
   color: var(--color-blue);
 }
 .title {
@@ -30,18 +30,15 @@
   overflow-wrap: anywhere;
 }
 .text {
-  max-width: 440px;
+  max-width: 384px;
   margin: 0;
   color: var(--color-muted);
   font-size: 14px;
+  font-weight: 600;
   line-height: 1.6;
 }
 .action {
   margin-top: 6px;
-}
-.panel[data-tone="error"] .icon {
-  background: #fff0f2;
-  color: var(--color-error);
 }
 .panel[data-tone="success"] .icon {
   background: #e5f5ec;

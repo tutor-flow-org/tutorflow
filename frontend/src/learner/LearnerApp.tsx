@@ -2,13 +2,12 @@ import { useEffect } from "react";
 import { routes } from "../config/routes";
 import { LOGIN_HASH } from "../features/signup/ui/signupStart";
 import { InvitePage, ParentInvitePage } from "./InvitePage";
-import { LearnerFrame } from "./LearnerFrame";
+import { LearnerFrame, Panel } from "./LearnerFrame";
 import { learner } from "./learner.ru";
 import { MyCardsPage } from "./MyCardsPage";
 import { useAccount } from "./useAccount";
 import { Button } from "../cabinet/ui/Button";
 import { NotificationsProvider } from "../cabinet/ui/Notifications";
-import { StatusPanel } from "../cabinet/ui/StatusPanel";
 
 type Page = "invite" | "parentInvite" | "student" | "parent";
 
@@ -47,22 +46,33 @@ export function LearnerApp({ pathname, page }: { pathname: string; page: Page })
     if (page === "parentInvite") return <ParentInvitePage account={state} reload={reload} />;
     if (state.kind === "failed") {
       return (
-        <StatusPanel
-          tone="error"
-          title={learner.failed}
-          action={<Button onClick={() => void reload()}>{learner.retry}</Button>}
-        />
+        <Panel>
+          <p className="m-0 text-base font-semibold" role="alert">
+            {learner.failed}
+          </p>
+          <span>
+            <Button onClick={() => void reload()}>{learner.retry}</Button>
+          </span>
+        </Panel>
       );
     }
     if (state.kind !== "ready") {
-      return <StatusPanel tone="loading" title={learner.loading} />;
+      return (
+        <p className="m-0 py-10 text-center text-sm font-bold text-muted-foreground" role="status">
+          {learner.loading}
+        </p>
+      );
     }
     if (
       !(page === "student"
         ? state.account.cabinets.studentAvailable
         : state.account.cabinets.parentAvailable)
     ) {
-      return <StatusPanel tone="error" title={learner.cards.noRole} />;
+      return (
+        <Panel>
+          <p role="alert">{learner.cards.noRole}</p>
+        </Panel>
+      );
     }
     return <MyCardsPage role={page} timezone={state.account.profile.timezone} />;
   };

@@ -41,7 +41,6 @@ export function CabinetShell({ pathname, children }: { pathname: string; childre
             pathname === teacherRoutes.students && styles.students,
             pathname === teacherRoutes.finance && styles.finance,
             isStudio && styles.studio,
-            role === "student" && styles.student,
             isStudentHome && styles.studentMain,
           )}
         >

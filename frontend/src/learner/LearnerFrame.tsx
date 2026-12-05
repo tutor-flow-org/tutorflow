@@ -1,29 +1,16 @@
-import { GraduationCap, LogOut, Menu, Presentation, UsersRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { routes } from "../config/routes";
 import { BrandMark } from "../shared/ui/BrandMark";
 import { authApi } from "../features/auth/api";
+import { Button } from "../cabinet/ui/Button";
 import { CabinetLink } from "../cabinet/ui/CabinetLink";
-import { IconButton } from "../cabinet/ui/Button";
 import { cx } from "../cabinet/ui/cx";
-import { initialsOf } from "../cabinet/model/newStudent";
-import { NavigationPanel } from "../cabinet/layout/NavigationPanel";
-import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
-import { CabinetSwitcher } from "../shared/cabinet/CabinetSwitcher";
-import { availableCabinets, isCabinetActive } from "../shared/cabinet/navigation";
-import { useCabinetMenu } from "../shared/cabinet/useCabinetMenu";
-import { Sheet, SheetTrigger } from "../shared/ui/kit/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../shared/ui/kit/dropdown-menu";
 import layout from "../cabinet/layout/layout.module.css";
 import { learner } from "./learner.ru";
 import type { Account } from "./useAccount";
+import { availableCabinets, isCabinetActive } from "../shared/cabinet/navigation";
+import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
 
 async function logout() {
   try {
@@ -33,9 +20,37 @@ async function logout() {
   }
 }
 
-const icons = { teacher: Presentation, student: GraduationCap, parent: UsersRound };
+function CabinetNav({ account, pathname }: { account: Account; pathname: string }) {
+  const items = availableCabinets(account.cabinets).map((item) => ({
+    ...item,
+    label: learner.nav[item.id],
+  }));
+  if (items.length === 0) return null;
+  return (
+    <nav aria-label={learner.nav.label} className="flex gap-1 rounded-xl bg-secondary p-1">
+      {items.map((item) => {
+        const current = isCabinetActive(pathname, item.href);
+        return (
+          <CabinetLink
+            key={item.href}
+            href={item.href}
+            aria-current={current ? "page" : undefined}
+            className={cx(
+              "rounded-lg px-3 py-1.5 text-sm font-bold no-underline transition-colors",
+              current
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {item.label}
+          </CabinetLink>
+        );
+      })}
+    </nav>
+  );
+}
 
-/** Общая навигация использует только разрешённые кабинеты; данные и действия остаются у страниц. */
+/** Рамка страниц приглашений и кабинетов ученика и родителя: логотип, кабинеты, имя и выход. */
 export function LearnerFrame({
   account,
   pathname,
@@ -45,102 +60,25 @@ export function LearnerFrame({
   pathname: string;
   children: ReactNode;
 }) {
-  const menu = useCabinetMenu();
-  const items = account ? availableCabinets(account.cabinets) : [];
   return (
     <CabinetSurface>
-      <Sheet open={menu.open} onOpenChange={menu.setOpen}>
-        <div className={cx(layout.app, layout.learnerFrame, !items.length && layout.publicFrame)}>
-          <a className={layout.skip} href="#cabinet-main">
-            Перейти к содержимому
-          </a>
-          <header className={layout.top}>
-            <div className={layout.topLeft}>
-              {!!items.length && (
-                <SheetTrigger asChild>
-                  <IconButton
-                    icon={Menu}
-                    label="Открыть меню"
-                    className={layout.burger}
-                    aria-expanded={menu.open}
-                    aria-controls="cabinet-menu"
-                  />
-                </SheetTrigger>
-              )}
-              <CabinetLink
-                className={layout.logo}
-                href={routes.home}
-                aria-label={learner.homeLabel}
-              >
-                <BrandMark compactAt={359} />
-              </CabinetLink>
-              {account && (
-                <CabinetSwitcher
-                  access={account.cabinets}
-                  pathname={pathname}
-                  className={layout.apps}
-                />
-              )}
+      <div className="min-h-screen bg-background text-foreground">
+        <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <CabinetLink className={layout.logo} href={routes.home} aria-label={learner.homeLabel}>
+            <BrandMark compactAt={380} />
+          </CabinetLink>
+          {account && (
+            <div className="flex flex-wrap items-center gap-3">
+              <CabinetNav account={account} pathname={pathname} />
+              <span className="text-sm font-bold">{account.profile.displayName}</span>
+              <Button icon={LogOut} onClick={() => void logout()}>
+                {learner.logout}
+              </Button>
             </div>
-            {account && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className={layout.account}
-                    aria-label={`Аккаунт: ${account.profile.displayName}`}
-                  >
-                    <span className={layout.accountName}>{account.profile.displayName}</span>
-                    <span className={layout.avatarRing} aria-hidden="true">
-                      {initialsOf(account.profile.displayName)}
-                    </span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 rounded-2xl p-2">
-                  <DropdownMenuLabel>{account.profile.displayName}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="min-h-11 gap-2 rounded-xl"
-                    onSelect={() => void logout()}
-                  >
-                    <LogOut size={18} aria-hidden="true" />
-                    {learner.logout}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </header>
-          {!!items.length && (
-            <NavigationPanel mobile={menu.mobile}>
-              <span className={layout.navigationCaption}>{learner.nav.label}</span>
-              <nav className={layout.nav} aria-label={learner.nav.label}>
-                {items.map((item) => {
-                  const Icon = icons[item.id];
-                  return (
-                    <CabinetLink
-                      key={item.id}
-                      href={item.href}
-                      aria-current={isCabinetActive(pathname, item.href) ? "page" : undefined}
-                      onClick={menu.close}
-                    >
-                      <Icon size={20} aria-hidden="true" />
-                      {item.label}
-                    </CabinetLink>
-                  );
-                })}
-                <CabinetLink href={routes.home} onClick={menu.close}>
-                  На сайт
-                </CabinetLink>
-              </nav>
-            </NavigationPanel>
           )}
-          <div className={layout.main}>
-            <main id="cabinet-main" tabIndex={-1}>
-              {children}
-            </main>
-          </div>
-        </div>
-      </Sheet>
+        </header>
+        <main className="mx-auto grid max-w-3xl gap-5 px-4 pt-2 pb-16">{children}</main>
+      </div>
     </CabinetSurface>
   );
 }

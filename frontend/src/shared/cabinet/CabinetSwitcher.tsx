@@ -1,4 +1,11 @@
-import { Check, Globe, GraduationCap, LayoutGrid, Presentation, UsersRound } from "lucide-react";
+import {
+  ChalkboardTeacher,
+  Check,
+  Globe,
+  GraduationCap,
+  SquaresFour,
+  Users,
+} from "@phosphor-icons/react";
 import { navigate } from "../../app/router";
 import { routes } from "../../config/routes";
 import type { Cabinets } from "../../features/auth/api";
@@ -13,7 +20,7 @@ import {
 import { availableCabinets, isCabinetActive } from "./navigation";
 import styles from "./cabinet-theme.module.css";
 
-const icons = { teacher: Presentation, student: GraduationCap, parent: UsersRound };
+const icons = { teacher: ChalkboardTeacher, student: GraduationCap, parent: Users };
 
 export function CabinetSwitcher({
   access,
@@ -34,18 +41,20 @@ export function CabinetSwitcher({
           className={`${styles.switcher} ${className}`}
           aria-label="Кабинеты и сайт"
         >
-          <LayoutGrid size={21} aria-hidden="true" />
+          <SquaresFour size={24} aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={8} className="w-64 rounded-2xl p-2">
-        <DropdownMenuLabel>Мои кабинеты</DropdownMenuLabel>
+      <DropdownMenuContent align="start" sideOffset={8} className="w-60 rounded-xl p-1.5">
+        <DropdownMenuLabel className="px-2.5 text-xs font-bold text-muted-foreground">
+          Кабинеты
+        </DropdownMenuLabel>
         {items.map((item) => {
           const Icon = icons[item.id];
           const active = isCabinetActive(pathname, item.href);
           return (
             <DropdownMenuItem
               key={item.id}
-              className="min-h-11 gap-2 rounded-xl"
+              className="gap-2.5 rounded-lg px-2.5 py-2 text-sm font-bold"
               aria-current={active ? "page" : undefined}
               onSelect={() => navigate(item.href)}
             >
@@ -57,7 +66,7 @@ export function CabinetSwitcher({
         })}
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="min-h-11 gap-2 rounded-xl"
+          className="gap-2.5 rounded-lg px-2.5 py-2 text-sm font-bold"
           onSelect={() => navigate(routes.home)}
         >
           <Globe size={18} aria-hidden="true" />

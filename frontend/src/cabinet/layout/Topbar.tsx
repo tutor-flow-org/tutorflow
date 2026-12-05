@@ -64,7 +64,7 @@ export function Topbar({ role, pathname, menuOpen }: Props) {
           />
         </SheetTrigger>
         <CabinetLink className={styles.logo} href={routes.home} aria-label={text.homeLabel}>
-          <BrandMark compactAt={359} />
+          <BrandMark compactAt={380} />
         </CabinetLink>
         <span className={styles.divider} aria-hidden="true" />
         <CabinetSwitcher

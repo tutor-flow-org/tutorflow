@@ -9,7 +9,6 @@ import { cardColor } from "../cabinet/model/cardColor";
 import { Avatar } from "../cabinet/ui/Avatar";
 import { CabinetLink } from "../cabinet/ui/CabinetLink";
 import { Button } from "../cabinet/ui/Button";
-import { StatusPanel } from "../cabinet/ui/StatusPanel";
 import { cardPath } from "./InvitePage";
 import { Heading, Panel } from "./LearnerFrame";
 import { learner } from "./learner.ru";
@@ -40,7 +39,11 @@ function useLoad<T>(load: () => Promise<T>, key: string) {
   return { state, retry: () => setAttempt((count) => count + 1) };
 }
 
-const Loading = () => <StatusPanel tone="loading" title={learner.loading} />;
+const Loading = () => (
+  <p className="m-0 py-10 text-center text-sm font-bold text-muted-foreground" role="status">
+    {learner.loading}
+  </p>
+);
 
 function Facts({ card }: { card: CabinetCard }) {
   const rows = [
@@ -74,7 +77,12 @@ function CardDetail({ role, id }: { role: CabinetRole; id: string }) {
     return (
       <>
         {back}
-        <StatusPanel tone="error" title={text.unavailable} />
+        <p
+          className="m-0 rounded-2xl border border-dashed bg-card p-6 text-base font-semibold"
+          role="alert"
+        >
+          {text.unavailable}
+        </p>
       </>
     );
   }
@@ -102,13 +110,20 @@ function CardList({ role, timezone }: { role: CabinetRole; timezone: string }) {
       <Heading title={role === "parent" ? text.parentTitle : text.studentTitle} />
       {state.kind === "loading" && <Loading />}
       {state.kind === "failed" && (
-        <StatusPanel
-          tone="error"
-          title={learner.failed}
-          action={<Button onClick={retry}>{learner.retry}</Button>}
-        />
+        <Panel>
+          <p className="m-0 text-base font-semibold" role="alert">
+            {learner.failed}
+          </p>
+          <span>
+            <Button onClick={retry}>{learner.retry}</Button>
+          </span>
+        </Panel>
       )}
-      {state.kind === "ready" && state.value.length === 0 && <StatusPanel title={text.empty} />}
+      {state.kind === "ready" && state.value.length === 0 && (
+        <p className="m-0 rounded-2xl border border-dashed bg-card p-6 text-base font-semibold text-muted-foreground">
+          {text.empty}
+        </p>
+      )}
       {state.kind === "ready" && state.value.length > 0 && (
         <ul className="m-0 grid list-none gap-2 p-0" aria-label={text.listLabel}>
           {state.value.map((card) => (
