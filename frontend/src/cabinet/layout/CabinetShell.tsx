@@ -11,15 +11,7 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import styles from "./layout.module.css";
 
-export function CabinetShell({
-  pathname,
-  children,
-  onCabinetNavigate,
-}: {
-  pathname: string;
-  children: ReactNode;
-  onCabinetNavigate?: (path: string) => void;
-}) {
+export function CabinetShell({ pathname, children }: { pathname: string; children: ReactNode }) {
   const menu = useCabinetMenu();
   const role = roleOfPath(pathname);
   const isStudentHome = pathname === studentRoutes.home;
@@ -56,12 +48,7 @@ export function CabinetShell({
           <a className={styles.skip} href="#cabinet-main">
             {cabinet.shell.skip}
           </a>
-          <Topbar
-            role={role}
-            pathname={pathname}
-            onCabinetNavigate={onCabinetNavigate}
-            menuOpen={menu.open}
-          />
+          <Topbar role={role} pathname={pathname} menuOpen={menu.open} />
           <Sidebar role={role} pathname={pathname} mobile={menu.mobile} onClose={menu.close} />
           <div className={styles.main}>
             <main id="cabinet-main" tabIndex={-1}>

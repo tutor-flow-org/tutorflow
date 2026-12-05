@@ -40,12 +40,10 @@ export function LearnerFrame({
   account,
   pathname,
   children,
-  onCabinetNavigate,
 }: {
   account: Account | null;
   pathname: string;
   children: ReactNode;
-  onCabinetNavigate?: (path: string) => void;
 }) {
   const menu = useCabinetMenu();
   const items = account ? availableCabinets(account.cabinets) : [];
@@ -81,7 +79,6 @@ export function LearnerFrame({
                   access={account.cabinets}
                   pathname={pathname}
                   className={layout.apps}
-                  onNavigate={onCabinetNavigate}
                 />
               )}
             </div>
@@ -124,13 +121,7 @@ export function LearnerFrame({
                       key={item.id}
                       href={item.href}
                       aria-current={isCabinetActive(pathname, item.href) ? "page" : undefined}
-                      onClick={(event) => {
-                        menu.close();
-                        if (onCabinetNavigate) {
-                          event.preventDefault();
-                          onCabinetNavigate(item.href);
-                        }
-                      }}
+                      onClick={menu.close}
                     >
                       <Icon size={20} aria-hidden="true" />
                       {item.label}

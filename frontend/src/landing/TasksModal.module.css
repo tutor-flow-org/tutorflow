@@ -1,0 +1,324 @@
+/* Стили применяются только к модалке заданий; затемнение остаётся общим. */
+.modal:global([data-slot="dialog-content"]) {
+  --tasks-ink: var(--landing-ink);
+  --tasks-muted: #5d6e95;
+  --tasks-blue: #087dfa;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(800px, calc(100vw - 32px));
+  max-width: 800px;
+  max-height: calc(100dvh - 40px);
+  gap: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 28px 36px;
+  border: 1px solid #d5eaf7;
+  border-radius: 28px;
+  color: var(--tasks-ink);
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(126 212 255 / 20%), transparent 48%),
+    linear-gradient(180deg, #f8fdff, #fff 44%, #f9fcff);
+  box-shadow:
+    0 24px 64px rgb(40 75 131 / 18%),
+    0 8px 22px rgb(40 75 131 / 10%);
+}
+
+.modal[data-state="open"] {
+  animation: enter 220ms ease-out both;
+}
+
+.modal[data-state="closed"] {
+  animation: leave 160ms ease-in both;
+}
+
+.modal > .decor {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.decor > * {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.wave {
+  top: 0;
+  left: 0;
+  width: 100%;
+  color: rgb(217 244 255 / 40%);
+}
+
+.diamond {
+  top: 40px;
+  right: 18%;
+  width: 70px;
+}
+
+.swoosh {
+  top: 92px;
+  right: 10%;
+  width: 100px;
+  transform: rotate(150deg);
+}
+
+.rays {
+  top: 16px;
+  left: 125px;
+  width: 54px;
+  transform: rotate(180deg);
+}
+
+.closeRow {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  align-self: stretch;
+  height: 0;
+}
+
+.close {
+  position: absolute;
+  top: -10px;
+  right: -16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--tasks-blue);
+  border-radius: 50%;
+  color: var(--tasks-blue);
+  background: #fff;
+  box-shadow: 0 3px 8px rgb(8 125 250 / 12%);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.close:hover {
+  background: #eaf7ff;
+  box-shadow: 0 4px 12px rgb(8 125 250 / 20%);
+}
+
+.modal > div:has(> img):not(.decor) {
+  width: 120px;
+  height: auto;
+  margin: 0;
+}
+
+.modal :global([data-slot="dialog-title"]) {
+  max-width: 100%;
+  margin: 12px 0 16px;
+  color: var(--tasks-ink);
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.modal :global([data-slot="dialog-description"]) {
+  margin: 0 0 18px;
+  color: var(--tasks-muted);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.modal > ul {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.modal > ul li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--tasks-ink);
+  font-size: 17px;
+  line-height: 30px;
+}
+
+.modal > ul svg {
+  box-sizing: border-box;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 5px;
+  border-radius: 50%;
+  color: var(--tasks-blue);
+  background: linear-gradient(180deg, #ddf4ff, #c6ebff);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%);
+  stroke-width: 3;
+}
+
+.modal > figure {
+  padding: 5px;
+  border: 1px solid #b8e4fd;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #d1ecff, #ecf7ff);
+  box-shadow: 0 8px 20px rgb(44 104 171 / 12%);
+}
+
+.modal > figure img {
+  border-radius: 16px;
+}
+
+.modal > p:not(:global([data-slot="dialog-description"])) {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  color: #506586;
+  background: linear-gradient(90deg, #e1f4ff, #eff9ff);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.modal > p > svg {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  padding: 5px;
+  border: 1px solid #88dcff;
+  border-radius: 50%;
+  color: #009bd8;
+  background: linear-gradient(180deg, #d1f6ff, #90dfff);
+  stroke-width: 2.5;
+}
+
+.modal > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  max-width: 100%;
+  gap: 20px;
+  padding: 0 36px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, #00b3f6, #087dfa 65%, #0074ef);
+  box-shadow:
+    0 10px 24px rgb(17 129 255 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 28%);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.modal > :is(a, button):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgb(17 129 255 / 28%);
+}
+
+.modal :is(button, a):focus-visible {
+  outline: 3px solid #005cbd;
+  outline-offset: 3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+}
+
+@media (max-width: 767px) {
+  .modal:global([data-slot="dialog-content"]) {
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+  .close {
+    top: -10px;
+    right: -6px;
+  }
+  .modal > div:has(> img):not(.decor) {
+    width: 96px;
+  }
+  .modal :global([data-slot="dialog-description"]) {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .modal > ul li {
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .modal > ul svg {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .modal > p:not(:global([data-slot="dialog-description"])) {
+    gap: 10px;
+    padding: 12px;
+    font-size: 14px;
+  }
+  .modal > :is(a, button) {
+    width: 100%;
+    min-height: 54px;
+    padding-inline: 18px;
+    font-size: 16px;
+  }
+  .diamond {
+    top: 35px;
+    right: 22%;
+    width: 56px;
+  }
+  .rays {
+    top: 12px;
+    left: 96px;
+    width: 44px;
+  }
+  .swoosh {
+    top: 78px;
+    right: 10%;
+    width: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

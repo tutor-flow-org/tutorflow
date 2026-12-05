@@ -1,30 +1,57 @@
 import { expect, test } from "@playwright/test"
 
-const demo = process.env.TUTORFLOW_DEMO_URL
+const live = process.env.TUTORFLOW_LIVE_MOCK_URL
 
-test.describe("Issue #192 — общая оболочка и компоненты без backend", () => {
-  test.skip(!demo, "Укажите TUTORFLOW_DEMO_URL для демо-сборки")
+// Проверяется рабочая сборка: HTTP-фикстуры существуют только внутри теста.
+async function accountApi(page, roles = ["teacher", "student", "adult"], failCards = false) {
+  const unexpected = []
+  await page.route("**/api/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "")
+    const reply = (json, status = 200) => route.fulfill({ status, json })
+    if (route.request().method() === "GET") {
+      if (path === "/me") return reply({ roles })
+      if (path === "/me/profile") return reply({ display_name: "Анна Репетитор", timezone: "Europe/Moscow" })
+      if (path === "/me/teaching-settings") return reply({ default_price: null, duration_minutes: 60 })
+      if (["/me/teachers", "/me/students", "/students/cards"].includes(path)) {
+        if (failCards) {
+          failCards = false
+          return reply({ code: "unavailable" }, 503)
+        }
+        return reply({ items: [], next_after: null })
+      }
+    }
+    unexpected.push(route.request().method() + " " + path)
+    return reply({ code: "unexpected_test_request" }, 500)
+  })
+  return unexpected
+}
+
+test.describe("Issue #192 — общая оболочка рабочей сборки", () => {
+  test.skip(!live, "Укажите TUTORFLOW_LIVE_MOCK_URL для рабочей сборки")
 
   for (const width of [360, 390, 768, 1024, 1440]) {
-    test(`три оболочки без переполнения на ${width}px`, async ({ page }) => {
+    test(`реальные маршруты трёх кабинетов без переполнения на ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      const apiCalls = []
-      page.on("request", request => { if (new URL(request.url()).pathname.startsWith("/api/v1")) apiCalls.push(request.url()) })
-      await page.goto(demo + "/teacher/ui")
-      for (const role of ["Репетитор", "Ученик", "Родитель"]) {
-        await page.getByRole("button", { name: role, exact: true }).click()
-        await expect(page.getByRole("heading", { name: "Компоненты кабинета", exact: true })).toBeVisible()
+      const unexpected = await accountApi(page)
+      for (const [path, title] of [["/teacher/settings", "Настройки профиля"], ["/student", "Кабинет ученика"], ["/parent", "Кабинет родителя"]]) {
+        await page.goto(live + path)
+        await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible()
+        const switcher = page.getByRole("button", { name: "Кабинеты и сайт", exact: true })
+        await expect(switcher).toBeVisible()
+        expect(await switcher.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThanOrEqual(44)
         await expect(page.getByRole("main")).toHaveCount(1)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       }
-      expect(apiCalls).toEqual([])
+      expect(unexpected).toEqual([])
     })
   }
 
-  test("мобильная навигация: Enter, focus trap, Esc и возврат фокуса", async ({ page }) => {
+  test("мобильное меню: клавиатура, focus trap, Esc и переход", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(demo + "/teacher/ui")
+    const unexpected = await accountApi(page)
+    await page.goto(live + "/teacher/settings")
     const trigger = page.getByRole("button", { name: "Открыть меню", exact: true })
+    await expect(trigger).toBeVisible()
     await trigger.focus()
     await page.keyboard.press("Enter")
     const menu = page.getByRole("dialog", { name: "Меню", exact: true })
@@ -36,35 +63,23 @@ test.describe("Issue #192 — общая оболочка и компонент�
     await expect(menu).not.toBeVisible()
     await expect(trigger).toBeFocused()
     await trigger.click()
-    await expect(menu).toBeVisible()
     await menu.getByRole("link", { name: "Ученики", exact: true }).click()
     await expect(menu).not.toBeVisible()
     await expect(page).toHaveURL(/\/teacher\/students$/)
+    expect(unexpected).toEqual([])
   })
 
-  test("форма, состояния, подтверждение и reduced motion", async ({ page }) => {
-    await page.goto(demo + "/teacher/ui")
-    await page.getByRole("button", { name: "Сохранить в демо", exact: true }).click()
-    await expect(page.getByRole("alert")).toContainText("Укажите название")
-    await page.getByLabel("Название", { exact: true }).fill("Геометрия")
-    const save = page.getByRole("button", { name: "Сохранить в демо", exact: true })
-    await save.click()
-    await expect(save).toBeDisabled()
-    await expect(save).toHaveAttribute("aria-busy", "true")
-    await expect(page.getByRole("status")).toContainText("Изменения сохранены в демо")
-    await expect(save).toBeEnabled()
-    await page.getByRole("button", { name: "Удалить пример", exact: true }).click()
-    const dialog = page.getByRole("dialog", { name: "Удалить пример строки?", exact: true })
-    await expect(dialog.getByRole("button", { name: "Отмена", exact: true })).toBeFocused()
-    await page.keyboard.press("Escape")
-    await expect(dialog).not.toBeVisible()
-    await expect(page.getByRole("table").getByRole("row")).toHaveCount(3)
-    await page.getByRole("button", { name: "Удалить пример", exact: true }).click()
-    await dialog.getByRole("button", { name: "Удалить пример", exact: true }).click()
-    await expect(page.getByRole("table").getByRole("row")).toHaveCount(2)
-    await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.getByRole("button", { name: "Загрузка", exact: true }).click()
-    const spinner = page.getByRole("status").locator("svg")
-    expect(await spinner.evaluate(node => getComputedStyle(node).animationName)).toBe("none")
+  test("отказ API, повтор загрузки и роли из ответа сервера", async ({ page }) => {
+    const unexpected = await accountApi(page, ["student"], true)
+    await page.goto(live + "/student")
+    await expect(page.getByRole("alert")).toContainText("Не удалось загрузить страницу")
+    await page.getByRole("button", { name: "Повторить", exact: true }).click()
+    await expect(page.getByText(/Карточек пока нет/)).toBeVisible()
+    await expect(page.getByRole("alert")).toHaveCount(0)
+    await page.getByRole("button", { name: "Кабинеты и сайт", exact: true }).click()
+    await expect(page.getByRole("menuitem", { name: "Кабинет ученика" })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Кабинет репетитора" })).toHaveCount(0)
+    await expect(page.getByRole("menuitem", { name: "Кабинет родителя" })).toHaveCount(0)
+    expect(unexpected).toEqual([])
   })
 })

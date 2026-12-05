@@ -29,14 +29,13 @@ type Props = {
   role: Role;
   pathname: string;
   menuOpen: boolean;
-  onCabinetNavigate?: (path: string) => void;
 };
 
 /**
  * Верхняя панель на всю ширину (VIBE-12): слева логотип и меню кабинетов, справа «Помощь»,
  * плашка тарифа (в демо у репетитора) и аватар с меню аккаунта — имя, роль, «Выйти».
  */
-export function Topbar({ role, pathname, menuOpen, onCabinetNavigate }: Props) {
+export function Topbar({ role, pathname, menuOpen }: Props) {
   const session = useSession();
   // В рабочей сборке репетитор — вошедший пользователь; ученик в шапке бывает только в демо.
   const person =
@@ -71,7 +70,6 @@ export function Topbar({ role, pathname, menuOpen, onCabinetNavigate }: Props) {
         <CabinetSwitcher
           className={styles.apps}
           pathname={pathname}
-          onNavigate={onCabinetNavigate}
           access={
             session.cabinets ?? {
               teacherEnabled: true,

@@ -308,3 +308,230 @@
     gap: 5px;
   }
 }
+
+/* Оформление только мастера внутри секции регистрации публичного лендинга. */
+.landing {
+  --color-blue: #1684ff;
+  --color-blue-hover: #0d69ef;
+  --color-ink: var(--landing-ink);
+  --color-muted: #64728b;
+  --color-mist: #e7f2ff;
+  --color-paper: #fff;
+  --color-line: #d1e2fa;
+  --color-lime: #d9ef53;
+  --color-focus-ring-soft: rgb(7 137 237 / 16%);
+  --focus-ring: #1684ff;
+}
+.landing .card {
+  min-height: 0;
+  padding: 30px 32px 26px;
+  border-radius: inherit;
+  color: var(--color-ink);
+}
+.landing .step,
+.landing .form {
+  min-width: 0;
+}
+.landing .progress {
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.landing .progress span {
+  height: 5px;
+  background: #dcebff;
+}
+.landing .progress .progressOn {
+  background: #1684ff;
+}
+.landing .tabs {
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 3px;
+  border-radius: 20px;
+}
+.landing .tab {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 17px;
+  color: var(--color-ink);
+  font-size: 16px;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.landing .tab[aria-pressed="true"] {
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgb(37 130 206 / 10%),
+    inset 0 -2px 0 #1684ff;
+}
+.landing .title {
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.landing .hint {
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.landing .hint,
+.landing .error,
+.landing .fieldHint,
+.landing .note,
+.landing .timezone {
+  overflow-wrap: anywhere;
+}
+.landing .field {
+  min-width: 0;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.landing .label {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.landing .consent a {
+  color: #0d69ef;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.landing .chips {
+  gap: 8px;
+}
+.landing .chip {
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.landing .chip[aria-pressed="false"] {
+  color: var(--color-ink);
+  border-color: #d1e2fa;
+  background: #fff;
+}
+.landing .chip[aria-pressed="true"] {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.landing .input {
+  min-width: 0;
+  min-height: 52px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.landing .input[type="email"] {
+  padding-left: 52px;
+  background-image: url("/landing/assets/registration-final/mail.svg");
+  background-repeat: no-repeat;
+  background-position: 16px center;
+  background-size: 24px 24px;
+}
+.landing .input::placeholder {
+  color: #71819d;
+  opacity: 1;
+}
+.landing .consent {
+  min-height: 44px;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.landing .consent input {
+  width: 24px;
+  height: 24px;
+}
+.landing .consent span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.landing .submit {
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 13px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1684ff, #0d69ef);
+  color: #fff;
+  font-size: 19px;
+  transition: background-color 200ms ease;
+}
+.landing .submit::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: currentColor;
+  clip-path: polygon(0 44%, 75% 44%, 50% 18%, 59% 9%, 100% 50%, 59% 91%, 50% 82%, 75% 56%, 0 56%);
+  transition: transform 200ms ease;
+}
+.landing .submit:hover:not(:disabled) {
+  background: linear-gradient(180deg, #0d76ed, #075de0);
+}
+.landing .submit:hover:not(:disabled)::after {
+  transform: translateX(3px);
+}
+.landing .textButton {
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding-top: 12px;
+  color: #0d69ef;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.landing .back {
+  max-width: 100%;
+  min-height: 44px;
+}
+.landing .code {
+  gap: 6px;
+}
+.landing :is(button, input, a):focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}
+.landing .input:focus-visible,
+.landing .codeDigit:focus-visible {
+  border-color: var(--color-blue);
+  box-shadow: none;
+}
+.landing .input[aria-invalid="true"],
+.landing .codeDigit[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+@media (max-width: 600px) {
+  .landing .card {
+    padding: 24px 20px;
+  }
+  .landing .title {
+    font-size: 24px;
+  }
+  .landing .tab {
+    font-size: 14px;
+  }
+  .landing .submit {
+    font-size: 17px;
+  }
+  .landing .code {
+    gap: 4px;
+  }
+  .landing .codeDigit {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .tab,
+  .landing .submit,
+  .landing .submit::after {
+    transition: none;
+  }
+  .landing .submit:hover:not(:disabled)::after {
+    transform: none;
+  }
+}

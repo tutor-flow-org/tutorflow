@@ -7,7 +7,6 @@ import { NavIcon } from "../ui/Icon";
 import { teacherRoutes } from "../../config/routes";
 import { useLibrary } from "../tasks/library";
 import styles from "./layout.module.css";
-import { CABINET_UI_PREVIEW_PATH } from "../../shared/cabinet/preview";
 
 type Props = { role: Role; pathname: string; mobile: boolean; onClose: () => void };
 
@@ -59,17 +58,6 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
             </CabinetLink>
           ))}
       </nav>
-      {env.demo && (
-        <CabinetLink
-          href={CABINET_UI_PREVIEW_PATH}
-          onClick={onClose}
-          className={styles.previewLink}
-          aria-current={pathname === CABINET_UI_PREVIEW_PATH ? "page" : undefined}
-        >
-          UI кабинетов · демо
-        </CabinetLink>
-      )}
-
       {env.demo && (
         <div className={styles.promo}>
           <b>{promo.title}</b>

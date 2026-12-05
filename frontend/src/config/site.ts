@@ -3,7 +3,9 @@ export const siteConfig = {
   logo: { left: "TUTOR", right: "FLOW" },
   trialDays: 14,
   freeStudentsLimit: 3,
-  proPriceRub: 690,
+  startPriceRub: 1900,
+  proPriceRub: 4900,
+  annualDiscountPercent: 15,
   consentVersion: "2026-11-17",
 } as const;
 

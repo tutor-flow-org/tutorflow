@@ -19,12 +19,10 @@ export function CabinetSwitcher({
   access,
   pathname,
   className = "",
-  onNavigate = navigate,
 }: {
   access: Cabinets;
   pathname: string;
   className?: string;
-  onNavigate?: (path: string) => void;
 }) {
   const items = availableCabinets(access);
   if (!items.length) return null;
@@ -49,7 +47,7 @@ export function CabinetSwitcher({
               key={item.id}
               className="min-h-11 gap-2 rounded-xl"
               aria-current={active ? "page" : undefined}
-              onSelect={() => onNavigate(item.href)}
+              onSelect={() => navigate(item.href)}
             >
               <Icon size={18} aria-hidden="true" />
               {item.label}
@@ -60,7 +58,7 @@ export function CabinetSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="min-h-11 gap-2 rounded-xl"
-          onSelect={() => onNavigate(routes.home)}
+          onSelect={() => navigate(routes.home)}
         >
           <Globe size={18} aria-hidden="true" />
           На сайт

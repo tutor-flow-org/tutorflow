@@ -772,20 +772,3 @@
   object-fit: contain;
   object-position: left;
 }
-.previewLink {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 10px 12px;
-  border: 1px dashed var(--cab-line);
-  border-radius: 14px;
-  color: var(--color-muted);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.previewLink:hover,
-.previewLink[aria-current="page"] {
-  color: var(--color-blue);
-  background: var(--cab-blue-soft);
-}
