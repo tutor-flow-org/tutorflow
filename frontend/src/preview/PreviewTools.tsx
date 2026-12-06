@@ -55,19 +55,18 @@ export default function PreviewTools() {
             }
           }}
         >
-          <label>
-            Состояние
-            <select
-              name="scenario"
-              value={options.scenario}
-              onChange={(event) => setOptions({ ...options, scenario: event.target.value })}
-            >
-              <option value="data">С данными</option>
-              <option value="empty">Пустые списки</option>
-              <option value="error">Ошибка загрузки с повтором</option>
-              <option value="slow">Медленная загрузка</option>
-            </select>
-          </label>
+          <label htmlFor="cabinet-preview-scenario">Состояние</label>
+          <select
+            id="cabinet-preview-scenario"
+            name="scenario"
+            value={options.scenario}
+            onChange={(event) => setOptions({ ...options, scenario: event.target.value })}
+          >
+            <option value="data">С данными</option>
+            <option value="empty">Пустые списки</option>
+            <option value="error">Ошибка загрузки с повтором</option>
+            <option value="slow">Медленная загрузка</option>
+          </select>
           <fieldset>
             <legend>Доступные кабинеты</legend>
             {[

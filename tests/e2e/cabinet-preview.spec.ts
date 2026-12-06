@@ -10,6 +10,7 @@ test("локальный просмотр сохраняет профиль и �
   await page.getByRole("button", { name: "Настроить профиль", exact: true }).click();
   await page.getByLabel("Отображаемое имя").fill("Имя в просмотре");
   await page.getByRole("button", { name: "Сохранить профиль", exact: true }).click();
+  await expect(page.getByText("Профиль сохранён.", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Имя в просмотре", exact: true })).toBeVisible();
   await page.goto(`${origin}/teacher/students`);
@@ -17,6 +18,9 @@ test("локальный просмотр сохраняет профиль и �
   const dialog = page.getByRole("dialog", { name: "Добавить ученика", exact: true });
   await dialog.getByRole("textbox").fill("Новый ученик в просмотре");
   await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Новый ученик в просмотре", exact: true }),
+  ).toBeVisible();
   await page.goto(`${origin}/teacher/students`);
   await expect(page.getByText("Новый ученик в просмотре", { exact: true }).first()).toBeVisible();
 });
@@ -42,6 +46,9 @@ test("три рабочих кабинета доступны на узком э
   await expect(page.getByRole("alert").first()).toBeVisible();
   await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
   await page.getByRole("button", { name: "Восстановить API для повтора загрузки" }).click();
+  await expect(
+    page.getByRole("button", { name: "Восстановить API для повтора загрузки" }),
+  ).toHaveCount(0);
   await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
   await page.getByRole("button", { name: "Повторить", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
