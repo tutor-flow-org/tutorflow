@@ -169,7 +169,13 @@ function CardList({ role, timezone }: { role: CabinetRole; timezone: string }) {
 }
 
 /** Кабинет ученика или родителя: карточки у репетиторов; ?card= — одна карточка. */
-export function MyCardsPage({ role, timezone }: { role: CabinetRole; timezone: string }) {
+export function MyCardsPage({
+  cabinetRole: role,
+  timezone,
+}: {
+  cabinetRole: CabinetRole;
+  timezone: string;
+}) {
   const id = new URLSearchParams(useSearch()).get("card");
   return id ? (
     <CardDetail key={`${role}:${id}`} role={role} id={id} />

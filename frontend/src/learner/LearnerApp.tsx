@@ -80,7 +80,7 @@ export function LearnerApp({ pathname, page }: { pathname: string; page: Page })
       );
     }
     if (page === "parent")
-      return <MyCardsPage role="parent" timezone={state.account.profile.timezone} />;
+      return <MyCardsPage cabinetRole="parent" timezone={state.account.profile.timezone} />;
     return (
       <StudentCabinetPage
         pathname={pathname}

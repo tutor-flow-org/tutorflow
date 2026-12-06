@@ -73,7 +73,7 @@ export function StudentCabinetPage({
     );
   const { cards, lessons, works } = state.data;
   if (new URLSearchParams(search).has("card"))
-    return <MyCardsPage role={role} timezone={timezone} />;
+    return <MyCardsPage cabinetRole={role} timezone={timezone} />;
   if (pathname === studentRoutes.tasks)
     return <StudentAssignmentsPage cards={cards} works={works} />;
   if (pathname !== studentRoutes.home && role === "student")
@@ -129,7 +129,7 @@ export function StudentCabinetPage({
         />
       )}
       <CabinetDetails title="Подробнее: расписание и подключения">
-        <MyCardsPage role={role} timezone={timezone} />
+        <MyCardsPage cabinetRole={role} timezone={timezone} />
       </CabinetDetails>
     </StudentHomeView>
   );
