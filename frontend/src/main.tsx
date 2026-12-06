@@ -1,5 +1,5 @@
 import { IconContext } from "@phosphor-icons/react";
-import { StrictMode } from "react";
+import { lazy, Suspense, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { legalDocOf } from "./app/legal";
@@ -14,6 +14,11 @@ import "sonner/dist/styles.css";
 import "./styles/global.css";
 import "./styles/tailwind.css";
 
+const PreviewTools =
+  import.meta.env.DEV && import.meta.env.VITE_API_PREVIEW === "1"
+    ? lazy(() => import("./preview/PreviewTools"))
+    : null;
+
 function Root() {
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   // Рабочая сборка: приглашения и кабинеты ученика и родителя по API; в демо /student — тестовый кабинет.
@@ -27,11 +32,23 @@ function Root() {
 const root = document.getElementById("root");
 if (!root) throw new Error("В index.html нет элемента #root");
 
-createRoot(root).render(
+const application = (
   <StrictMode>
     {/* Иконки Phosphor — двухтоновые по умолчанию (VIBE-15). */}
     <IconContext.Provider value={{ weight: "duotone" }}>
       <Root />
+      {PreviewTools && (
+        <Suspense fallback={null}>
+          <PreviewTools />
+        </Suspense>
+      )}
     </IconContext.Provider>
-  </StrictMode>,
+  </StrictMode>
 );
+const mount = () => createRoot(root).render(application);
+if (import.meta.env.DEV && import.meta.env.VITE_API_PREVIEW === "1") {
+  // Получить cookie до параллельных запросов профиля, ролей и страницы.
+  void fetch("/__cabinet_preview__/session").then(mount, mount);
+} else {
+  mount();
+}

@@ -12,6 +12,12 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
   webServer: [
     {
+      command: "npm run dev:preview -- --port 4175 --strictPort",
+      cwd: fileURLToPath(new URL("../../frontend/", import.meta.url)),
+      url: "http://127.0.0.1:4175",
+      gracefulShutdown,
+    },
+    {
       command: "uv run --directory backend --locked python -m tests.e2e_server",
       cwd: fileURLToPath(new URL("../../", import.meta.url)),
       url: `${apiURL}/health`,

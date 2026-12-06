@@ -57,8 +57,9 @@ type Props = {
 type SignupAction = Pick<Props, "onSignup">;
 const REVIEW_SCROLL_PX_PER_SECOND = 18;
 const REVIEW_GROUP_COPIES = 4;
-const hasDemo = env.demo || Boolean(env.demoUrl);
-const demoHref = (path = routes.teacherCabinet as string) => env.demoUrl ?? path;
+const hasDemo = env.demo || env.apiPreview || Boolean(env.demoUrl);
+const demoHref = (path = routes.teacherCabinet as string) =>
+  env.apiPreview ? path : (env.demoUrl ?? path);
 const heroAsset = (name: string) => `/landing/assets/hero/${name}.png`;
 const refinedHeroAsset = (name: string) => `/landing/assets/hero-refined/${name}.webp`;
 const featureArt = {
