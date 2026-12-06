@@ -103,6 +103,7 @@ test("ученик записывается на опубликованный с
     await expect(slot).toHaveCount(0);
 
     await teacher.reload();
+    await teacher.getByText("Подробнее: личные блоки и запись", { exact: true }).click();
     const booking = availability
       .getByRole("article")
       .filter({ hasText: studentName })
