@@ -19,7 +19,10 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
   const waiting = useLibrary().assignments.filter(
     (assignment) => assignment.status === "wait",
   ).length;
-  const promo = cabinet.promo[role];
+  const promo =
+    pathname === "/parent"
+      ? { title: "Подключения", text: "Карточки учеников и расписание занятий" }
+      : cabinet.promo[role];
   const mainIcons = {
     home: Home,
     calendar: CalendarDays,

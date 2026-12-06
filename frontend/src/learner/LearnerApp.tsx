@@ -3,6 +3,7 @@ import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
 import { CabinetShell } from "../cabinet/layout/CabinetShell";
 import { SessionContext } from "../cabinet/session/SessionContext";
 import { StudentCabinetPage } from "./StudentCabinetPage";
+import { MyCardsPage } from "./MyCardsPage";
 import { useEffect } from "react";
 import { routes } from "../config/routes";
 import { LOGIN_HASH } from "../features/signup/ui/signupStart";
@@ -78,6 +79,8 @@ export function LearnerApp({ pathname, page }: { pathname: string; page: Page })
         </Panel>
       );
     }
+    if (page === "parent")
+      return <MyCardsPage role="parent" timezone={state.account.profile.timezone} />;
     return (
       <StudentCabinetPage
         pathname={pathname}

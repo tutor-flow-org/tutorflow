@@ -82,6 +82,5 @@ test("три рабочих кабинета доступны на узком э
   await page.getByRole("button", { name: "Повторить", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Кабинет родителя", exact: true })).toBeVisible();
-  await page.getByText("Подробнее: расписание и подключения", { exact: true }).click();
   await expect(page.getByText("Александр Иванов", { exact: true }).first()).toBeVisible();
 });
