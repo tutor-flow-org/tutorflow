@@ -160,10 +160,9 @@ export class PreviewSession {
       return ok({ id: this.accountId, roles: this.options.roles });
     if (route === "/me/profile") {
       if (method === "PATCH") {
-        this.profile = {
-          display_name: text(body.display_name) ?? "",
-          timezone: text(body.timezone) ?? "UTC",
-        };
+        if (body.display_name !== undefined)
+          this.profile.display_name = text(body.display_name) ?? "";
+        if (body.timezone !== undefined) this.profile.timezone = text(body.timezone) ?? "UTC";
       } else if (method !== "GET") return this.unsupported();
       return ok(this.profile);
     }

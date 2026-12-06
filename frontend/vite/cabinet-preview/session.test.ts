@@ -38,8 +38,13 @@ describe("просмотр рабочих кабинетов через суще
       studentAvailable: true,
       parentAvailable: true,
     });
-    await httpAuthApi.updateProfile({ displayName: "Тестовое имя", timezone: "UTC" });
+    await httpAuthApi.updateProfile({ displayName: "Тестовое имя", timezone: "Europe/Moscow" });
     expect((await httpAuthApi.profile()).displayName).toBe("Тестовое имя");
+    await httpAuthApi.updateProfile({ displayName: "Только имя" });
+    expect(await httpAuthApi.profile()).toEqual({
+      displayName: "Только имя",
+      timezone: "Europe/Moscow",
+    });
     connect(new PreviewSession());
     expect((await httpAuthApi.profile()).displayName).not.toBe("Тестовое имя");
   });
