@@ -6,6 +6,7 @@ test("прежние главные и журнал используют раб�
   page,
 }) => {
   await page.goto(`${origin}/teacher`);
+  await expect(page.getByRole("link", { name: /^Проверка/ })).toHaveText("Проверка");
   for (const title of ["Ближайшие занятия", "Требует внимания", "Нагрузка недели"]) {
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }

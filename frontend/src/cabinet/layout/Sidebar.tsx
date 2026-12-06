@@ -64,7 +64,7 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
                 <NavIcon name={item.icon} />
               )}
               {item.label}
-              {(item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
+              {env.demo && (item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
                 <span className={styles.count}>
                   {item.path === teacherRoutes.review ? waiting : item.badge}
                 </span>
