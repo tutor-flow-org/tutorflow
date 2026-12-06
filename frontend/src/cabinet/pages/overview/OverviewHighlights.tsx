@@ -2,16 +2,20 @@ import { CalendarDays, ClipboardCheck, Clock3 } from "lucide-react";
 import { teacherRoutes } from "../../../config/routes";
 import { cabinet } from "../../content/cabinet.ru";
 import type { TeacherOverview } from "../../mocks/types";
-import { useLibrary } from "../../tasks/library";
 import { CabinetLink } from "../../ui/CabinetLink";
 import styles from "./overview.module.css";
 
 const text = cabinet.teacher.overview.stats;
 
-export function OverviewHighlights({ data }: { data: TeacherOverview }) {
-  const waiting = useLibrary().assignments.filter(
-    (assignment) => assignment.status === "wait",
-  ).length;
+export function OverviewHighlights({
+  data,
+  waiting,
+  freeWindowsCount = data.week.freeWindows.length,
+}: {
+  data: TeacherOverview;
+  waiting: number | null;
+  freeWindowsCount?: number | null;
+}) {
   const left = data.today.filter((row) => !row.past).length;
   const metrics = [
     {
@@ -30,7 +34,7 @@ export function OverviewHighlights({ data }: { data: TeacherOverview }) {
     },
     {
       label: text.windows,
-      value: data.week.freeWindows.length,
+      value: freeWindowsCount,
       note: text.windowsNote,
       icon: Clock3,
       href: teacherRoutes.schedule,
@@ -46,8 +50,8 @@ export function OverviewHighlights({ data }: { data: TeacherOverview }) {
           <span>
             <span className={styles.metricLabel}>{label}</span>
             <span className={styles.metricValue}>
-              <b>{value}</b>
-              <small>/ {note}</small>
+              <b>{value ?? "—"}</b>
+              <small>/ {value === null ? "Данные пока недоступны" : note}</small>
             </span>
           </span>
         </CabinetLink>

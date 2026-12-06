@@ -2,6 +2,30 @@ import { expect, test } from "@playwright/test";
 
 const origin = "http://127.0.0.1:4175";
 
+test("прежние главные и журнал используют рабочие данные и сохраняют дополнительные действия @BR-003", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/teacher`);
+  for (const title of ["Ближайшие занятия", "Требует внимания", "Нагрузка недели"]) {
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
+  await page
+    .getByRole("button", { name: /^Открыть урок: Александр Иванов/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto(`${origin}/teacher/students`);
+  await expect(page.getByText("Журнал", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.goto(`${origin}/student`);
+  await expect(page.getByRole("heading", { name: /^Привет,/ })).toBeVisible();
+  await expect(page.locator('img[src="/student-main/planner.webp"]')).toBeVisible();
+  await page.goto(`${origin}/student/trainer`);
+  await expect(page.locator('img[src="/student-trainer/target.webp"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Начать тренировку", exact: true })).toBeDisabled();
+});
+
 // Проверка интерфейса на HTTP-фикстурах; права и бизнес-правила проверяет настоящий backend.
 test("локальный просмотр сохраняет профиль и карточку через рабочий API-клиент @BR-002 @BR-003", async ({
   page,
@@ -31,11 +55,16 @@ test("три рабочих кабинета доступны на узком э
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [path, title] of [
     ["/teacher/settings", "Настройки профиля"],
-    ["/student", "Кабинет ученика"],
+    ["/student", /^Привет,/],
     ["/parent", "Кабинет родителя"],
   ]) {
     await page.goto(origin + path);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    const menuButton = page.getByRole("button", { name: "Открыть меню", exact: true });
+    await menuButton.click();
+    await expect(page.getByRole("navigation", { name: "Меню", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menuButton).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -52,5 +81,7 @@ test("три рабочих кабинета доступны на узком э
   await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
   await page.getByRole("button", { name: "Повторить", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Кабинет родителя", exact: true })).toBeVisible();
+  await page.getByText("Подробнее: расписание и подключения", { exact: true }).click();
   await expect(page.getByText("Александр Иванов", { exact: true }).first()).toBeVisible();
 });

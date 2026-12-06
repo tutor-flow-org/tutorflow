@@ -1,3 +1,4 @@
+import { CabinetDetails } from "../../../../shared/cabinet/CabinetDetails";
 import { CloudSlash as PhCloudSlash } from "@phosphor-icons/react";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -155,10 +156,12 @@ export function LiveSchedulePage() {
         onFilters={setFilters}
       />
       {body()}
-      <CalendarBlocks timezone={timezone} />
-      <div className="m-4">
-        <TeacherAvailability timezone={timezone} onChanged={() => void reload()} />
-      </div>
+      <CabinetDetails title="Подробнее: личные блоки и запись">
+        <CalendarBlocks timezone={timezone} />
+        <div className="m-4">
+          <TeacherAvailability timezone={timezone} onChanged={() => void reload()} />
+        </div>
+      </CabinetDetails>
       <Button
         variant="primary"
         icon={Plus}

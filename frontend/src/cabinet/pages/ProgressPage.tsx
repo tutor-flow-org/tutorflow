@@ -1,3 +1,4 @@
+import type { StudentProgress } from "../tasks/progress";
 import { demoStudentId } from "../mocks/student";
 import { goals, useStudentProgress } from "../tasks/learner";
 import { practiceNumbers } from "../tasks/practice";
@@ -15,6 +16,16 @@ export function ProgressPage() {
   const progress = useStudentProgress(demoStudentId);
   const goal = goals[demoStudentId];
   const trainable = goal?.kind === "exam" ? practiceNumbers(goal.exam) : new Set<number>();
+  return <ProgressView progress={progress} trainable={trainable} />;
+}
+
+export function ProgressView({
+  progress,
+  trainable,
+}: {
+  progress: StudentProgress | null;
+  trainable: Set<number>;
+}) {
   return (
     <div className={styles.root}>
       <header className={styles.heading}>

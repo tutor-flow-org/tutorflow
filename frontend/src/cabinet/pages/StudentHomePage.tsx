@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import type { StudentGoal, StudentProgress } from "../tasks/progress";
+import type { StudentHomeLesson } from "../model/studentHome";
 import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, FileText } from "lucide-react";
 import { navigate } from "../../app/router";
 import { studentRoutes } from "../../config/routes";
@@ -35,10 +38,60 @@ export function StudentHomePage() {
   const trainable = practiceNumbers(goal?.kind === "exam" ? goal.exam : "ege-russian");
 
   return (
+    <StudentHomeView
+      firstName={firstName}
+      progress={progress}
+      goal={goal}
+      goalText={student.goal}
+      today={today}
+      lessons={lessons}
+      trainable={trainable}
+      current={
+        current
+          ? {
+              title: current.work.title,
+              due: current.assignment.due,
+              onReview: current.assignment.status === "wait",
+            }
+          : null
+      }
+    />
+  );
+}
+
+export type StudentHomeViewProps = {
+  firstName: string;
+  heading?: string;
+  progress: StudentProgress | null;
+  goal?: StudentGoal;
+  goalText: string;
+  current: { title: string; due: string | null; onReview: boolean } | null;
+  today: string;
+  lessons: StudentHomeLesson[];
+  trainable: Set<number>;
+  progressUnavailable?: boolean;
+  children?: ReactNode;
+};
+
+/** Общая разметка прежней главной для API и демонстрации. */
+export function StudentHomeView({
+  firstName,
+  heading,
+  progress,
+  goal,
+  goalText,
+  current,
+  today,
+  lessons,
+  trainable,
+  progressUnavailable = false,
+  children,
+}: StudentHomeViewProps) {
+  return (
     <div className={styles.root}>
       <section className={styles.hero} aria-labelledby="student-greeting">
         <h1 id="student-greeting">
-          {learnText.home.greeting(firstName)}
+          {heading ?? learnText.home.greeting(firstName)}
           <svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true">
             <path d="M8 13C152 0 364 0 510 12" />
           </svg>
@@ -91,7 +144,7 @@ export function StudentHomePage() {
               ? text.examLine(progress.title, goal.daysLeft ?? 0)
               : goal?.kind === "topics"
                 ? goal.title
-                : student.goal}
+                : goalText}
           </p>
           <CabinetLink href={studentRoutes.trainer} className={styles.primary}>
             {text.continue}
@@ -109,9 +162,9 @@ export function StudentHomePage() {
                 <FileText aria-hidden="true" />
               </span>
               <div className={styles.assignmentInfo}>
-                <b>{current.work.title}</b>
-                <span>{text.due(formatDayMonth(current.assignment.due))}</span>
-                {current.assignment.status === "wait" && <small>{text.onReview}</small>}
+                <b>{current.title}</b>
+                <span>{current.due ? text.due(formatDayMonth(current.due)) : "Без срока"}</span>
+                {current.onReview && <small>{text.onReview}</small>}
               </div>
               <CabinetLink href={studentRoutes.tasks} className={styles.secondary}>
                 {text.open}
@@ -143,7 +196,11 @@ export function StudentHomePage() {
           </div>
         </header>
         {!progress || progress.weak.length === 0 ? (
-          <p className={styles.empty}>{learnText.home.weakEmpty}</p>
+          <p className={styles.empty}>
+            {progressUnavailable
+              ? "Прогресс пока недоступен. Здесь появятся результаты выполненных работ."
+              : learnText.home.weakEmpty}
+          </p>
         ) : (
           <ul className={styles.growthList}>
             {progress.weak.map((unit) => {
@@ -179,6 +236,7 @@ export function StudentHomePage() {
           </ul>
         )}
       </section>
+      {children}
     </div>
   );
 }

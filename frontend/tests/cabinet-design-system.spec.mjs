@@ -33,15 +33,13 @@ test.describe("Issue #192 — общая оболочка рабочей сбо�
     test(`реальные маршруты трёх кабинетов без переполнения на ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       const unexpected = await accountApi(page)
-      for (const [path, title] of [["/teacher/settings", "Настройки профиля"], ["/student", "Кабинет ученика"], ["/parent", "Кабинет родителя"]]) {
+      for (const [path, title] of [["/teacher/settings", "Настройки профиля"], ["/student", /^Привет,/], ["/parent", "Кабинет родителя"]]) {
         await page.goto(live + path)
         await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible()
-        if (path.startsWith("/teacher")) {
+        {
           const switcher = page.getByRole("button", { name: "Кабинеты и сайт", exact: true })
           await expect(switcher).toBeVisible()
           expect(await switcher.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThanOrEqual(40)
-        } else {
-          await expect(page.getByRole("navigation", { name: "Кабинеты", exact: true })).toBeVisible()
         }
         await expect(page.getByRole("main")).toHaveCount(1)
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -80,10 +78,8 @@ test.describe("Issue #192 — общая оболочка рабочей сбо�
     await page.getByRole("button", { name: "Повторить", exact: true }).click()
     await expect(page.getByText(/Карточек пока нет/)).toBeVisible()
     await expect(page.getByRole("alert")).toHaveCount(0)
-    const navigation = page.getByRole("navigation", { name: "Кабинеты", exact: true })
-    await expect(navigation.getByRole("link", { name: "Ученик", exact: true })).toBeVisible()
-    await expect(navigation.getByRole("link", { name: "Репетитор", exact: true })).toHaveCount(0)
-    await expect(navigation.getByRole("link", { name: "Родитель", exact: true })).toHaveCount(0)
+    await page.getByRole("button", {name: "Кабинеты и сайт", exact: true}).click()
+    await expect(page.getByRole("menuitem", {name: "Кабинет репетитора", exact: true})).toHaveCount(0)
     expect(unexpected).toEqual([])
   })
 })

@@ -10,15 +10,25 @@ import styles from "./overview.module.css";
 
 const text = cabinet.teacher.overview.week;
 
-export function WeekCard({ week, today }: { week: WeekPlan; today: string }) {
+export function WeekCard({
+  week,
+  today,
+  showCapacity = true,
+}: {
+  week: WeekPlan;
+  today: string;
+  showCapacity?: boolean;
+}) {
   const total = weekTotal(week.days);
   return (
     <OverviewSection
       title={text.title}
       action={
-        <Badge className="bg-[var(--main-highlight)] text-primary">
-          {text.load(weekLoadPercent(week.days, week.capacity))}
-        </Badge>
+        showCapacity && (
+          <Badge className="bg-[var(--main-highlight)] text-primary">
+            {text.load(weekLoadPercent(week.days, week.capacity))}
+          </Badge>
+        )
       }
     >
       <p className={styles.weekTotal}>

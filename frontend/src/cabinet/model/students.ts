@@ -135,7 +135,7 @@ export function debtLessons(student: Pick<Student, "balance" | "payment">): numb
 }
 
 /** Посещаемость — доля проведённых среди проведённых и отменённых; перенос не считается пропуском. */
-export function attendance(student: Student): number | null {
+export function attendance(student: Pick<Student, "recentLessons">): number | null {
   const counted = student.recentLessons.filter((lesson) => lesson.status !== "moved");
   if (counted.length === 0) return null;
   return Math.round(
@@ -144,7 +144,7 @@ export function attendance(student: Student): number | null {
 }
 
 /** Средний результат ДЗ по проверенным: несданное считается нулём. */
-export function homeworkAverage(student: Student): number | null {
+export function homeworkAverage(student: Pick<Student, "recentLessons">): number | null {
   const graded = student.recentLessons.flatMap((lesson) =>
     lesson.homework ? [lesson.homework] : [],
   );

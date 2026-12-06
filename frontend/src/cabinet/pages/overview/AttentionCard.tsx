@@ -39,7 +39,13 @@ const kindStyles: Record<AttentionKind, string> = {
   inactive: "bg-secondary text-muted-foreground",
 };
 
-export function AttentionCard({ items }: { items: AttentionItem[] }) {
+export function AttentionCard({
+  items,
+  onAction,
+}: {
+  items: AttentionItem[];
+  onAction?: (item: AttentionItem) => void;
+}) {
   const { notify } = useNotifier();
   // Скрытые и выполненные пункты; пока нет сервера, живут до перезагрузки (OVERVIEW-7).
   const [hidden, setHidden] = useState<AttentionKind[]>([]);
@@ -48,6 +54,10 @@ export function AttentionCard({ items }: { items: AttentionItem[] }) {
   const hide = (kind: AttentionKind) => setHidden((current) => [...current, kind]);
 
   const act = (item: AttentionItem) => {
+    if (onAction) {
+      onAction(item);
+      return;
+    }
     const destination = attentionDestination(item);
     if (!destination) return;
     if (destination.to === "review") return navigate(teacherRoutes.review);

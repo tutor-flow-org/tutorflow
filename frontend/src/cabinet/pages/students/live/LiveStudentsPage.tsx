@@ -1,3 +1,13 @@
+import { CabinetDetails } from "../../../../shared/cabinet/CabinetDetails";
+import { CabinetLink } from "../../../ui/CabinetLink";
+import { teacherRoutes } from "../../../../config/routes";
+import { List, Table2 } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/kit/toggle-group";
+import { StudentsJournal } from "../StudentsJournal";
+import { cardColor } from "../../../model/cardColor";
+import { initialsOf } from "../../../model/newStudent";
+import { nowIn } from "../../../model/zoned";
+import { useSession } from "../../../session/SessionContext";
 import {
   Archive as PhArchive,
   CloudSlash as PhCloudSlash,
@@ -30,6 +40,8 @@ export function matchesQuery(card: TeacherCard, query: string): boolean {
 
 export function LiveStudentsPage() {
   const { notify } = useNotifier();
+  const { timezone } = useSession();
+  const [view, setView] = useState<"journal" | "list">("journal");
   const { state, retry, update } = useTeacherStudents();
   const { tab, studentId, go } = useLiveStudentsUrl();
   const [creating, setCreating] = useState(false);
@@ -114,11 +126,30 @@ export function LiveStudentsPage() {
     }
     return (
       <>
-        <LiveStudentsTable
-          cards={cards}
-          selectedId={studentId}
-          onOpen={(id) => go({ studentId: id })}
-        />
+        {view === "journal" ? (
+          <StudentsJournal
+            today={nowIn(timezone).today}
+            selectedId={studentId}
+            onOpen={(id) => go({ studentId: id })}
+            students={cards.map((card) => ({
+              id: card.id,
+              name: card.name,
+              initials: initialsOf(card.name),
+              color: cardColor(card.id),
+              goal: card.note ?? "",
+              balance: null,
+              recentLessons: [],
+              homeworkKnown: false,
+              attendanceKnown: false,
+            }))}
+          />
+        ) : (
+          <LiveStudentsTable
+            cards={cards}
+            selectedId={studentId}
+            onOpen={(id) => go({ studentId: id })}
+          />
+        )}
         <LiveStudentCards
           cards={cards}
           selectedId={studentId}
@@ -153,24 +184,51 @@ export function LiveStudentsPage() {
             href: liveStudentsHref(id),
           }))}
         />
-        <div className="relative min-w-0 max-[520px]:w-full">
-          <Search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={text.searchPlaceholder}
-            aria-label={text.searchLabel}
-            className="h-9 w-60 bg-card pl-9 max-[520px]:w-full"
-          />
+        <div className={styles.actions}>
+          <ToggleGroup
+            type="single"
+            value={view}
+            onValueChange={(value) => {
+              if (value === "journal" || value === "list") setView(value);
+            }}
+            aria-label="Вид списка учеников"
+            className={styles.viewSwitch}
+          >
+            <ToggleGroupItem value="journal">
+              <Table2 size={15} aria-hidden="true" />
+              Журнал
+            </ToggleGroupItem>
+            <ToggleGroupItem value="list">
+              <List size={15} aria-hidden="true" />
+              Список
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <div className="relative min-w-0 max-[520px]:w-full">
+            <Search
+              size={16}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={text.searchPlaceholder}
+              aria-label={text.searchLabel}
+              className="h-9 w-60 bg-card pl-9 max-[520px]:w-full"
+            />
+          </div>
         </div>
       </div>
 
       {body()}
+      <CabinetDetails title="Подробнее: группы и подключения">
+        <CabinetLink href={teacherRoutes.groups}>Группы учеников</CabinetLink>
+        <p>
+          Учебные профили и доступ родителей открываются из карточки ученика. Показатели
+          посещаемости, проверки и финансов подключаются отдельно.
+        </p>
+      </CabinetDetails>
 
       <LiveStudentSheet
         card={selected}

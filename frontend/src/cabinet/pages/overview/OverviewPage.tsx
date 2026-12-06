@@ -1,3 +1,4 @@
+import { useLibrary } from "../../tasks/library";
 import { useState } from "react";
 import { getSchedule, getTeacherOverview } from "../../data";
 import type { ScheduleLesson } from "../../mocks/types";
@@ -11,6 +12,7 @@ import { WeekCard } from "./WeekCard";
 
 export function OverviewPage() {
   const data = getTeacherOverview();
+  const waiting = useLibrary().assignments.filter((item) => item.status === "wait").length;
   const schedule = getSchedule();
   // Та же карточка урока, что в расписании (OVERVIEW-4).
   const [selected, setSelected] = useState<ScheduleLesson | null>(null);
@@ -21,7 +23,7 @@ export function OverviewPage() {
     <>
       <div className={styles.page}>
         <MainHeading today={schedule.today} />
-        <OverviewHighlights data={data} />
+        <OverviewHighlights data={data} waiting={waiting} />
         <div className={styles.columns}>
           <TodayCard
             lessons={{ today: data.today, tomorrow: data.tomorrow }}

@@ -32,8 +32,19 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
   return (
     <NavigationPanel mobile={mobile}>
       <nav className={styles.nav} aria-label={cabinet.shell.menuLabel}>
-        {cabinet.nav[role]
-          .filter((item) => !env.demo || item.path !== teacherRoutes.groups)
+        {(pathname === "/parent"
+          ? [
+              {
+                path: "/parent",
+                label: "Главная",
+                icon: "home",
+                matchPrefix: undefined,
+                badge: undefined,
+              } as const,
+            ]
+          : cabinet.nav[role]
+        )
+          .filter((item) => item.path !== teacherRoutes.groups)
           .map((item) => (
             <CabinetLink
               key={item.path}
@@ -50,7 +61,7 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
                 <NavIcon name={item.icon} />
               )}
               {item.label}
-              {env.demo && (item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
+              {(item.path === teacherRoutes.review ? waiting > 0 : item.badge) && (
                 <span className={styles.count}>
                   {item.path === teacherRoutes.review ? waiting : item.badge}
                 </span>
@@ -58,12 +69,12 @@ export function Sidebar({ role, pathname, mobile, onClose }: Props) {
             </CabinetLink>
           ))}
       </nav>
-      {env.demo && (
-        <div className={styles.promo}>
-          <b>{promo.title}</b>
-          {promo.text}
-        </div>
-      )}
+      <div className={styles.promo}>
+        <b>{promo.title}</b>
+        {env.demo
+          ? promo.text
+          : "Дополнительные возможности подключаются постепенно. Основные действия доступны в разделах кабинета."}
+      </div>
     </NavigationPanel>
   );
 }

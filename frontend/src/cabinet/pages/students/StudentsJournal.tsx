@@ -121,6 +121,11 @@ function Percent({ value }: { value: number | null }) {
   );
 }
 
+export type JournalStudent = Pick<
+  Student,
+  "id" | "name" | "initials" | "color" | "goal" | "recentLessons"
+> & { balance: number | null; attendanceKnown?: boolean; homeworkKnown?: boolean };
+
 export type JournalSort = {
   key: "name" | "attendance" | "average" | "balance";
   dir: "asc" | "desc";
@@ -128,14 +133,18 @@ export type JournalSort = {
 export type JournalPeriod = 14 | 31;
 
 /** Сортировка журнала: пустые значения (нет данных) — всегда в конце. */
-export function sortStudents(students: Student[], sort: JournalSort): Student[] {
-  const value = (student: Student): number | string | null =>
+export function sortStudents<T extends JournalStudent>(students: T[], sort: JournalSort): T[] {
+  const value = (student: JournalStudent): number | string | null =>
     sort.key === "name"
       ? student.name
       : sort.key === "attendance"
-        ? attendance(student)
+        ? student.attendanceKnown === false
+          ? null
+          : attendance(student)
         : sort.key === "average"
-          ? homeworkAverage(student)
+          ? student.homeworkKnown === false
+            ? null
+            : homeworkAverage(student)
           : student.balance;
   const sign = sort.dir === "asc" ? 1 : -1;
   return [...students].sort((a, b) => {
@@ -150,7 +159,11 @@ export function sortStudents(students: Student[], sort: JournalSort): Student[] 
 }
 
 /** Даты периода с уроками — от свежих к старым: при большой нагрузке последние уроки видны без прокрутки. */
-export function periodDates(students: Student[], today: string, days: JournalPeriod): string[] {
+export function periodDates(
+  students: JournalStudent[],
+  today: string,
+  days: JournalPeriod,
+): string[] {
   const from = addDays(today, -(days - 1));
   const dates = new Set(
     students
@@ -161,7 +174,7 @@ export function periodDates(students: Student[], today: string, days: JournalPer
 }
 
 type Props = {
-  students: Student[];
+  students: JournalStudent[];
   today: string;
   selectedId: string | null;
   onOpen: (id: string) => void;
@@ -359,20 +372,30 @@ export function StudentsJournal({ students, today, selectedId, onOpen }: Props) 
                     </span>
                   </th>
                   <td className={cx(sumCell, stickyAttendance)}>
-                    <Percent value={attendance(student)} />
+                    <Percent
+                      value={student.attendanceKnown === false ? null : attendance(student)}
+                    />
                   </td>
                   <td className={cx(sumCell, stickyAverage)}>
-                    <Percent value={homeworkAverage(student)} />
+                    <Percent
+                      value={student.homeworkKnown === false ? null : homeworkAverage(student)}
+                    />
                   </td>
                   <td className={cx(sumCell, stickyBalance)}>
                     <span
-                      title={formatBalance(student.balance)}
+                      title={
+                        student.balance === null
+                          ? "Финансовые данные пока не подключены"
+                          : formatBalance(student.balance)
+                      }
                       className={cx(
                         "inline-flex rounded-full px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap",
-                        balanceBadge(student.balance),
+                        student.balance === null
+                          ? "text-muted-foreground"
+                          : balanceBadge(student.balance),
                       )}
                     >
-                      {shortBalance(student.balance)}
+                      {student.balance === null ? "—" : shortBalance(student.balance)}
                     </span>
                   </td>
                   {dates.map((date) => (

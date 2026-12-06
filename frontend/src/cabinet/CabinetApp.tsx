@@ -23,6 +23,7 @@ import { LiveAssignmentsPage } from "./pages/tasks/LiveAssignmentsPage";
 import { TrainerPage } from "./pages/TrainerPage";
 import { LiveSettingsPage } from "./pages/settings/LiveSettingsPage";
 import { SessionGate } from "./session/SessionGate";
+import { WorkingSectionPlaceholder } from "./pages/WorkingSectionPlaceholder";
 import { SoonPage } from "./session/SoonPage";
 import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
 
@@ -44,8 +45,10 @@ const screens: Record<string, () => ReactNode> = {
     env.demo ? <TasksPage tab="bank" /> : <LiveAssignmentsPage tab="bank" />,
   [teacherRoutes.tasksMine]: () =>
     env.demo ? <TasksPage tab="mine" /> : <LiveAssignmentsPage tab="mine" />,
-  [teacherRoutes.review]: demoOnly(<ReviewPage />, "review"),
-  [teacherRoutes.finance]: demoOnly(<FinancePage />, "finance"),
+  [teacherRoutes.review]: () =>
+    env.demo ? <ReviewPage /> : <WorkingSectionPlaceholder section="review" />,
+  [teacherRoutes.finance]: () =>
+    env.demo ? <FinancePage /> : <WorkingSectionPlaceholder section="finance" />,
   [studentRoutes.home]: demoOnly(<StudentHomePage />, "student"),
   [studentRoutes.tasks]: demoOnly(<HomeworkPage />, "student"),
   [studentRoutes.materials]: demoOnly(<MaterialsPage />, "student"),

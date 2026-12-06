@@ -38,17 +38,17 @@ type Props = {
 export function Topbar({ role, pathname, menuOpen }: Props) {
   const session = useSession();
   // В рабочей сборке репетитор — вошедший пользователь; ученик в шапке бывает только в демо.
-  const person =
-    role === "teacher" && !session.demo
-      ? {
-          name: session.displayName,
-          initials: initialsOf(session.displayName),
-          color: teacherPerson.color,
-          roleLabel: text.teacherRole,
-        }
-      : role === "teacher"
-        ? teacherPerson
-        : studentPerson;
+  const person = !session.demo
+    ? {
+        name: session.displayName,
+        initials: initialsOf(session.displayName),
+        color: role === "teacher" ? teacherPerson.color : studentPerson.color,
+        roleLabel:
+          role === "teacher" ? text.teacherRole : pathname === "/parent" ? "Родитель" : "Ученик",
+      }
+    : role === "teacher"
+      ? teacherPerson
+      : studentPerson;
   const help = env.supportUrl ?? `${routes.home}#faq`;
 
   return (
@@ -113,7 +113,7 @@ export function Topbar({ role, pathname, menuOpen }: Props) {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {!env.demo && (
+            {!env.demo && role === "teacher" && (
               <DropdownMenuItem
                 className={itemClass}
                 onSelect={() => navigate(teacherRoutes.settings)}

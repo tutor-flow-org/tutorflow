@@ -1,10 +1,14 @@
+import { authApi } from "../features/auth/api";
+import { CabinetSurface } from "../shared/cabinet/CabinetSurface";
+import { CabinetShell } from "../cabinet/layout/CabinetShell";
+import { SessionContext } from "../cabinet/session/SessionContext";
+import { StudentCabinetPage } from "./StudentCabinetPage";
 import { useEffect } from "react";
 import { routes } from "../config/routes";
 import { LOGIN_HASH } from "../features/signup/ui/signupStart";
 import { InvitePage, ParentInvitePage } from "./InvitePage";
 import { LearnerFrame, Panel } from "./LearnerFrame";
 import { learner } from "./learner.ru";
-import { MyCardsPage } from "./MyCardsPage";
 import { useAccount } from "./useAccount";
 import { Button } from "../cabinet/ui/Button";
 import { NotificationsProvider } from "../cabinet/ui/Notifications";
@@ -74,8 +78,43 @@ export function LearnerApp({ pathname, page }: { pathname: string; page: Page })
         </Panel>
       );
     }
-    return <MyCardsPage role={page} timezone={state.account.profile.timezone} />;
+    return (
+      <StudentCabinetPage
+        pathname={pathname}
+        role={page}
+        displayName={state.account.profile.displayName}
+        timezone={state.account.profile.timezone}
+      />
+    );
   };
+
+  if (cabinetPage) {
+    if (!account)
+      return (
+        <NotificationsProvider>
+          <CabinetSurface>
+            <div className="mx-auto max-w-3xl p-6">{content()}</div>
+          </CabinetSurface>
+        </NotificationsProvider>
+      );
+    return (
+      <SessionContext.Provider
+        value={{
+          demo: false,
+          displayName: account.profile.displayName || (page === "parent" ? "Родитель" : "Ученик"),
+          timezone: account.profile.timezone,
+          cabinets: account.cabinets,
+          logout: () => {
+            void authApi.logout().finally(() => window.location.assign(routes.home));
+          },
+        }}
+      >
+        <CabinetSurface>
+          <CabinetShell pathname={pathname}>{content()}</CabinetShell>
+        </CabinetSurface>
+      </SessionContext.Provider>
+    );
+  }
 
   return (
     <NotificationsProvider>

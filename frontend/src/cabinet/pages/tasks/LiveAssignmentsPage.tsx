@@ -1,3 +1,4 @@
+import { TasksFrame } from "./TasksFrame";
 import {
   BookOpen,
   Download,
@@ -18,7 +19,6 @@ import {
 import { describeError } from "../../../shared/api/client";
 import { teacherRoutes } from "../../../config/routes";
 import { navigate } from "../../../app/router";
-import { CabinetLink } from "../../ui/CabinetLink";
 import { Button } from "../../ui/Button";
 
 const blank = (): AssignmentInput => ({
@@ -33,13 +33,6 @@ const blank = (): AssignmentInput => ({
 const inputClass =
   "w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 const labelClass = "grid gap-1 text-sm font-bold text-foreground";
-const buttonLinks = [
-  { href: teacherRoutes.tasksCreate, title: "Создать материал" },
-  { href: teacherRoutes.tasksBank, title: "Мои материалы" },
-  { href: teacherRoutes.tasksMine, title: "Коллекции" },
-  { href: teacherRoutes.tests, title: "Интерактивные тесты" },
-  { href: teacherRoutes.works, title: "Назначенные работы" },
-];
 
 function MaterialEditor({
   current,
@@ -356,29 +349,7 @@ export function LiveAssignmentsPage({ tab }: { tab: "create" | "bank" | "mine" }
     }
   };
   return (
-    <section className="mx-auto grid w-full max-w-6xl gap-6 p-4 pb-24 sm:p-7">
-      <div className="grid gap-2">
-        <span className="text-xs font-black tracking-[.16em] text-primary uppercase">
-          УЧЕБНАЯ МАСТЕРСКАЯ
-        </span>
-        <h1 className="m-0 font-[family-name:var(--font-display)] text-3xl font-black">
-          Материалы и задания
-        </h1>
-        <p className="m-0 text-sm text-muted-foreground">
-          Ваш личный банк: сохраняйте, находите и переиспользуйте задания.
-        </p>
-      </div>
-      <nav aria-label="Разделы банка" className="flex flex-wrap gap-2">
-        {buttonLinks.map((link) => (
-          <CabinetLink
-            key={link.href}
-            href={link.href}
-            className={`rounded-xl border px-4 py-2 text-sm font-bold no-underline ${link.href === (tab === "create" ? teacherRoutes.tasksCreate : tab === "mine" ? teacherRoutes.tasksMine : teacherRoutes.tasksBank) ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-secondary"}`}
-          >
-            {link.title}
-          </CabinetLink>
-        ))}
-      </nav>
+    <TasksFrame tab={tab}>
       {editing && (
         <MaterialEditor
           key={editing === "new" ? "new" : editing.id}
@@ -630,6 +601,6 @@ export function LiveAssignmentsPage({ tab }: { tab: "create" | "bank" | "mine" }
           </ul>
         )}
       </section>
-    </section>
+    </TasksFrame>
   );
 }

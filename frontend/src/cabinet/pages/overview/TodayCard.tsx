@@ -18,15 +18,21 @@ import { scheduleHref } from "../schedule/useScheduleUrl";
 const text = cabinet.teacher.overview.today;
 const MAX_FREE_WINDOWS = 3;
 
+type PersonOf = (
+  lesson: LessonRow,
+) => Pick<ReturnType<typeof getStudent>, "name" | "initials" | "color">;
+const demoPerson: PersonOf = (lesson) => getStudent(lesson.studentId);
+
 type LineProps = {
+  personOf: PersonOf;
   lesson: LessonRow;
   mark: LessonMark;
   onOpen: (id: string) => void;
   onMark: (id: string) => void;
 };
 
-function LessonLine({ lesson, mark, onOpen, onMark }: LineProps) {
-  const student = getStudent(lesson.studentId);
+function LessonLine({ lesson, mark, onOpen, onMark, personOf }: LineProps) {
+  const student = personOf(lesson);
   return (
     <li className={cx(styles.line, mark === "marked" && "opacity-60")}>
       <button
@@ -58,12 +64,16 @@ function NextLesson({
   lesson,
   onOpen,
   onJoin,
+  personOf,
+  joinLabel,
 }: {
+  joinLabel?: string;
+  personOf: PersonOf;
   lesson: LessonRow;
   onOpen: (id: string) => void;
   onJoin: () => void;
 }) {
-  const student = getStudent(lesson.studentId);
+  const student = personOf(lesson);
   return (
     <li className={styles.next}>
       <button
@@ -82,7 +92,7 @@ function NextLesson({
       <div className={styles.nextActions}>
         <span className={styles.countdown}>{formatCountdown(lesson.minutes)}</span>
         <Button variant="lime" onClick={onJoin}>
-          {text.join}
+          {joinLabel ?? text.join}
           <ArrowRight size={16} aria-hidden="true" />
         </Button>
       </div>
@@ -120,14 +130,33 @@ type Props = {
   freeWindows: FreeWindowLink[];
   today: string;
   onOpen: (id: string) => void;
+  personOf?: PersonOf;
+  markedIds?: string[];
+  joinLabel?: string;
+  onMark?: (id: string) => void;
+  onJoin?: (id: string) => void;
 };
 
-export function TodayCard({ lessons, freeWindows, today, onOpen }: Props) {
+export function TodayCard({
+  lessons,
+  freeWindows,
+  today,
+  onOpen,
+  personOf = demoPerson,
+  onMark,
+  onJoin,
+  markedIds = [],
+  joinLabel,
+}: Props) {
   const { notify, notifySoon } = useNotifier();
   const [marked, setMarked] = useState<string[]>([]);
   const nextIndex = lessons.today.findIndex((lesson) => !lesson.past);
 
   const markDone = (id: string) => {
+    if (onMark) {
+      onMark(id);
+      return;
+    }
     setMarked((current) => [...current, id]);
     notify(cabinet.teacher.overview.attention.lessonDone);
   };
@@ -135,8 +164,9 @@ export function TodayCard({ lessons, freeWindows, today, onOpen }: Props) {
   const line = (lesson: LessonRow) => (
     <LessonLine
       key={lesson.id}
+      personOf={personOf}
       lesson={lesson}
-      mark={lessonMark(lesson, marked)}
+      mark={lessonMark(lesson, [...marked, ...markedIds])}
       onOpen={onOpen}
       onMark={markDone}
     />
@@ -154,8 +184,10 @@ export function TodayCard({ lessons, freeWindows, today, onOpen }: Props) {
               <NextLesson
                 key={lesson.id}
                 lesson={lesson}
+                personOf={personOf}
+                joinLabel={joinLabel}
                 onOpen={onOpen}
-                onJoin={() => notifySoon(text.join)}
+                onJoin={() => (onJoin ? onJoin(lesson.id) : notifySoon(text.join))}
               />
             ) : (
               line(lesson)

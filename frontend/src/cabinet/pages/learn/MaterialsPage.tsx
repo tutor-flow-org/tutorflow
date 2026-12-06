@@ -1,3 +1,4 @@
+import type { StudentMaterial } from "../../mocks/types";
 import { Search, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/kit/toggle-group";
@@ -17,6 +18,10 @@ const kinds = cabinet.teacher.students.profile.materials.kinds;
 export function MaterialsPage() {
   useStudents();
   const { materials } = getStudentDetails(demoStudentId);
+  return <MaterialsView materials={materials} />;
+}
+
+export function MaterialsView({ materials }: { materials: StudentMaterial[] }) {
   const [filter, setFilter] = useState<StudentMaterialFilter>("all");
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
