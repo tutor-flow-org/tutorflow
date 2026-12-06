@@ -73,6 +73,15 @@ describe("просмотр рабочих кабинетов через суще
     await expect(lessonsApi.update(lesson!, { title: "Устаревшее" })).rejects.toMatchObject({
       status: 409,
     });
+    const created = await lessonsApi.create({
+      cardId: updated.cardId,
+      startsAt: new Date(Date.now() + 86_400_000).toISOString(),
+      durationMinutes: 45,
+      title: "Новое занятие",
+      clientRequestId: "preview-create",
+      price: "2400.00",
+    });
+    expect(created.participants?.[0]?.price.amount).toBe("2400.00");
   });
 
   it("показывает пустой список, временную ошибку с повтором и честный отказ неизвестного действия", async () => {

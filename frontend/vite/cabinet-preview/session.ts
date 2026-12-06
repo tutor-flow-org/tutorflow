@@ -129,7 +129,10 @@ export class PreviewSession {
         card_id: String(input.card_id),
         name: this.cards.find((card) => card.id === input.card_id)?.name ?? "Ученик",
         attendance: "unmarked",
-        price,
+        price: {
+          amount: text((input.price as { amount?: unknown } | null)?.amount) ?? price.amount,
+          currency: "RUB",
+        },
         profile_id: text(input.profile_id),
         profile_subject: "Математика",
         cancelled: false,
